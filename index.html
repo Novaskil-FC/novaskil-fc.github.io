@@ -587,10 +587,15 @@ h3.grp{letter-spacing:.01em}
 .lgp{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr auto;align-items:center;gap:.8rem;background:var(--card);border-radius:14px;padding:.6rem .9rem}
 .lgp a{font-weight:700;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis}.lgp a:hover{text-decoration:underline}
 @media (max-width:520px){.lgp{grid-template-columns:1fr auto}.lgp .pbt{grid-column:1/-1;grid-row:2}}
+.tyh{list-style:none;margin:0 0 1rem;padding:0 0 0 1.1rem;border-left:3px solid var(--line);display:grid;gap:.6rem}
+.tyh li{position:relative;display:flex;align-items:center;gap:.8rem;background:var(--card);border-radius:14px;padding:.6rem .9rem}
+.tyh li::before{content:"";position:absolute;left:-1.55rem;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--muted);border:2px solid var(--bg)}
+.tyh li.now::before{background:#1E8A4C}
+.tyh b{display:block}.tyh li span:not(.tt){font-size:.9rem;color:var(--muted)}
 .tyl{list-style:none;margin:0 0 .8rem;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .tyl li{display:flex;align-items:center;gap:.6rem;background:var(--card);border-radius:99px;padding:.35rem .9rem;border-left:5px solid #1E8A4C}
 .tyl li.tyout{border-left-color:#C23B3B}.tyd{font-size:.82rem;color:var(--muted);font-weight:600}
-.tbl.ptray th,.tbl.ptray td{text-align:left;font-weight:inherit}.tbl.ptray th:nth-child(n+5),.tbl.ptray td:nth-child(n+5){text-align:right}.tyf{white-space:nowrap;font-size:.85rem;color:var(--muted)}.tys b .cmeta{display:block;font-weight:600}.tbl.ptray .tytot td{font-weight:800}.tbl.ptray .tytot td:nth-child(n+2){text-align:right}
+.tbl.ptray th,.tbl.ptray td{text-align:left;font-weight:inherit}.tbl.ptray th:nth-child(n+4),.tbl.ptray td:nth-child(n+4){text-align:right}.tys b .cmeta{display:block;font-weight:600}.tbl.ptray .tytot td{font-weight:800}.tbl.ptray .tytot td:nth-child(n+2){text-align:right}
 .tys{vertical-align:top;white-space:nowrap}.tys .cmeta{display:block}
 .tyus td:not(.tys){background:rgba(215,38,45,.05)}
 .tbl.ptray .lr{display:inline-block;min-width:2.8rem;color:#fff;font-weight:800;text-align:center;border-radius:8px;padding:.15rem .4rem}
@@ -1432,11 +1437,6 @@ window.nvPlayer=function(n){
     var ks=Object.keys(SE).map(Number).sort(function(a,b){return b-a}),mv=(state.moves||[]).filter(function(v){return v.p===n}).sort(function(a,b){return a.date<b.date?-1:1});
     var inn=mv.filter(function(v){return v.t==='f'}).pop(),out=mv.filter(function(v){return v.t==='v'}).pop(),cur=(state.season&&state.season.n)||1;
     function sn(k){return k===cur&&state.season&&state.season.name?state.season.name:'Temporada '+k}
-    var tl=[];
-    if(inn)tl.push('<li class="tyin"><span class="tyd">'+esc(fmtD(inn.date,{day:'numeric',month:'short',year:'numeric'}))+'</span><b>'+(inn.c&&!/agente/i.test(inn.c)?'Llega desde '+esc(inn.c):'Llega como agente libre')+'</b></li>');
-    else if(ks.length)tl.push('<li class="tyin"><span class="tyd">'+esc(fmtD(SE[ks[ks.length-1]].f,{day:'numeric',month:'short',year:'numeric'}))+'</span><b>Debuta con Novaskil FC</b></li>');
-    if(out)tl.push('<li class="tyout"><span class="tyd">'+esc(fmtD(out.date,{day:'numeric',month:'short',year:'numeric'}))+'</span><b>'+(out.c?'Se va a '+esc(out.c):'Sale del club')+'</b></li>');
-    h+='<h3 class="grp">Trayectoria</h3>'+(tl.length?'<ol class="tyl">'+tl.join('')+'</ol>':'');
     var CN={'VPCL ONE':'VPCL One','AFJ 5B':'AFJ División 5B','VPG 5A':'VPG División 5A','ECL 3A':'ECL División 3A'},GV=27;
     function skey(x){var m=/EA FC (\d+) Season (\d+)/.exec(x);return m?(+m[1])*100+(+m[2]):0}
     function slab(k){var v=Math.floor(k/100),t=k%100;return(v===GV&&t===cur?sn(t):'Temporada '+t)+'<span class="cmeta">EA FC '+v+'</span>'}
@@ -1444,6 +1444,14 @@ window.nvPlayer=function(n){
     var R=[],BC={};d.ms.forEach(function(mm){var x=mm.lu.filter(function(y){return y.n===n})[0],k=(mm.s||1)+'|'+mm.comp,q=BC[k]=BC[k]||{k:GV*100+(mm.s||1),t:'Novaskil FC',c:CN[mm.comp]||mm.comp,a:0,g:0,as:0,mv:0,r:[],f:mm.date,l:mm.date,us:1};q.a++;q.g+=x.g||0;q.as+=x.a||0;if(mm.mvp===n)q.mv++;if(x.r)q.r.push(x.r);if(mm.date<q.f)q.f=mm.date;if(mm.date>q.l)q.l=mm.date});
     Object.keys(BC).forEach(function(k){var q=BC[k];q.m=avg(q.r);R.push(q)});
     ((state.career||{})[n]||[]).forEach(function(r){R.push({k:skey(r[0]),t:r[1],c:r[2],a:r[3],g:r[4],as:r[5],mv:r[6],m:r[7],f:r[8],l:r[9],us:/novaskil/i.test(r[1])?1:0})});
+    var ST={};R.forEach(function(q){var s=ST[q.t]=ST[q.t]||{t:q.t,us:q.us,f:q.f,l:q.l};if(q.f<s.f)s.f=q.f;if(q.l>s.l)s.l=q.l});
+    var inSq=(state.squad||[]).some(function(x){return x.n===n});
+    if(ST['Novaskil FC']){var nv=ST['Novaskil FC'];if(inn&&inn.date<nv.f)nv.f=inn.date;nv.from=inn&&inn.c&&!/agente/i.test(inn.c)?inn.c:inn?'agentes libres':'';if(inSq)nv.now=1;else if(out){nv.l=out.date}}
+    var stg=Object.keys(ST).map(function(k){return ST[k]}).sort(function(x,y){return x.f<y.f?1:x.f>y.f?-1:0});
+    if(!inSq&&out&&out.c)stg.forEach(function(x){if(nk(x.t)===nk(out.c)){x.now=1;if(x.l<out.date)x.l=out.date}});
+    h+='<h3 class="grp">Trayectoria</h3>';
+    if(stg.length)h+='<ol class="tyh">'+stg.map(function(s){return'<li class="'+(s.now?'now':'')+'"><span class="tt">'+(s.us?logo('Novaskil FC'):tLogo(s.t))+'</span><div><b>'+esc(s.t)+'</b><span>'+(s.now?'Desde el '+dd(s.f)+' hasta la actualidad':s.f===s.l?'El '+dd(s.f):'Desde el '+dd(s.f)+' hasta el '+dd(s.l))+(s.from?' · llega desde '+esc(s.from):'')+'</span></div></li>'}).join('')+'</ol>';
+    if(out&&!stg.some(function(s){return s.now}))h+='<p class="cmeta">'+(out.c?'Se fue a '+esc(out.c):'Salió del club')+' el '+dd(out.date)+'.</p>';
     var SS={};R.forEach(function(q){(SS[q.k]=SS[q.k]||[]).push(q)});
     var sk=Object.keys(SS).map(Number).sort(function(x,y){return y-x});
     function lr(v){return'<span class="lr" style="background:'+(v?rc(v):'#7A7270')+'">'+f1(v)+'</span>'}
@@ -1452,8 +1460,8 @@ window.nvPlayer=function(n){
       L.sort(function(x,y){return(TL[y.t]>TL[x.t]?1:TL[y.t]<TL[x.t]?-1:0)||(y.t===x.t?0:x.t<y.t?-1:1)||y.a-x.a});
       var tot={a:0,g:0,as:0,mv:0},rs2=[];L.forEach(function(q){tot.a+=q.a;tot.g+=q.g;tot.as+=q.as;tot.mv+=q.mv;if(q.m)for(var i=0;i<q.a;i++)rs2.push(q.m)});
       var live=Math.floor(k/100)===GV&&k%100===cur&&!out;
-      return L.map(function(q,i){return'<tr'+(q.us?' class="tyus"':'')+'><td class="tys">'+(i===0?'<b>'+slab(k)+'</b>'+(live?'<span class="cmeta">en curso</span>':''):'')+'</td><td><span class="tt">'+(q.us?logo('Novaskil FC'):tLogo(q.t))+'<span>'+esc(q.t)+'</span></span></td><td>'+esc(q.c)+'</td><td class="tyf">'+(q.f===q.l?dd(q.f):dd(q.f)+' – '+dd(q.l))+'</td><td>'+q.a+'</td><td>'+q.g+'</td><td>'+q.as+'</td><td>'+(q.mv||'')+'</td><td>'+lr(q.m)+'</td></tr>'}).join('')+(L.length>1?'<tr class="tytot"><td colspan="4">Total temporada</td><td>'+tot.a+'</td><td>'+tot.g+'</td><td>'+tot.as+'</td><td>'+(tot.mv||'')+'</td><td>'+lr(avg(rs2))+'</td></tr>':'')}).join('');
-    h+='<div class="scroll"><table class="tbl ptray"><thead><tr><th>Temporada</th><th>Equipo</th><th>Competición</th><th>Fechas</th><th>PJ</th><th>Goles</th><th>Asist.</th><th>MVP</th><th>Nota</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="cmeta">Partidos con otros equipos y temporadas anteriores según EA FC Stats (solo competiciones oficiales).</p>';
+      return L.map(function(q,i){return'<tr'+(q.us?' class="tyus"':'')+'><td class="tys">'+(i===0?'<b>'+slab(k)+'</b>'+(live?'<span class="cmeta">en curso</span>':''):'')+'</td><td><span class="tt">'+(q.us?logo('Novaskil FC'):tLogo(q.t))+'<span>'+esc(q.t)+'</span></span></td><td>'+esc(q.c)+'</td><td>'+q.a+'</td><td>'+q.g+'</td><td>'+q.as+'</td><td>'+(q.mv||'')+'</td><td>'+lr(q.m)+'</td></tr>'}).join('')+(L.length>1?'<tr class="tytot"><td colspan="3">Total temporada</td><td>'+tot.a+'</td><td>'+tot.g+'</td><td>'+tot.as+'</td><td>'+(tot.mv||'')+'</td><td>'+lr(avg(rs2))+'</td></tr>':'')}).join('');
+    h+='<div class="scroll"><table class="tbl ptray"><thead><tr><th>Temporada</th><th>Equipo</th><th>Competición</th><th>PJ</th><th>Goles</th><th>Asist.</th><th>MVP</th><th>Nota</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="cmeta">Partidos con otros equipos y temporadas anteriores según EA FC Stats (solo competiciones oficiales).</p>';
   })();
   var all=d.ms.slice().reverse(),xs=function(mm){return mm.lu.filter(function(y){return y.n===n})[0]};
   var FL=[['all','Todos',function(){return true}],['mvp','⭐ MVP',function(mm){return mm.mvp===n}],['g','⚽ Con gol',function(mm,x){return x.g>0}],['a','👟 Con asistencia',function(mm,x){return x.a>0}],['ga','⚽👟 Gol y asistencia',function(mm,x){return x.g>0&&x.a>0}],['w','Victorias',function(mm){return rs(mm)==='w'}],['l','Derrotas',function(mm){return rs(mm)==='l'}],['t8','Nota 8 o más',function(mm,x){return x.r>=8}],['t10','Un 10',function(mm,x){return x.r===10}]];
