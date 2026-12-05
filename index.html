@@ -21,7 +21,7 @@
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chips span{background:var(--pitch);color:#fff;border-radius:99px;padding:.35rem .9rem;font-weight:600}
 .motto{font:800 1.2rem/1.3 var(--display);max-width:40rem;margin:2rem 0 0}
-</style><style>artifact-sync,artifact-local{display:contents}</style><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&amp;family=Figtree:wght@400;600&amp;family=Oswald:wght@500;700&amp;display=swap" rel="stylesheet">
+</style><style>artifact-sync,artifact-local{display:contents}</style><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&amp;family=Figtree:wght@400;600;700;800&amp;family=Oswald:wght@500;700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#FBF8F6;--ink:#16100F;--muted:#5E5250;--line:rgba(22,16,15,.2);
@@ -648,7 +648,97 @@ h3.grp{letter-spacing:.01em}
 .tbl.pt tbody tr:nth-child(-n+3) .rk{color:var(--accent)}
 @media (max-width:820px){.sumrow{grid-template-columns:1fr}.sumrow .tiles{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.sumd{flex-direction:column;align-items:flex-start}.wdl{flex-direction:row;flex-wrap:wrap;gap:1rem}.cb{width:auto}.cb i{display:none}}
-</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style>
+/* ===== Pulido profesional (v2) ===== */
+:root{--line-soft:rgba(22,16,15,.09);--sh-1:0 1px 2px rgba(22,16,15,.05);--sh-2:0 14px 30px -14px rgba(22,16,15,.30)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line-soft:rgba(247,241,238,.08);--sh-1:0 1px 2px rgba(0,0,0,.3);--sh-2:0 16px 34px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--line-soft:rgba(247,241,238,.08);--sh-1:0 1px 2px rgba(0,0,0,.3);--sh-2:0 16px 34px -14px rgba(0,0,0,.7)}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{text-wrap:balance}p{text-wrap:pretty}
+table,.tile b,.hstats b,.sc strong,.mhs strong,.nows strong,.recv,.ldv,.tpos,.pc-st b,.wdl b,.imp2,.msr>b,.lr,.calx b,.donut b{font-variant-numeric:tabular-nums}
+main section{scroll-margin-top:76px}
+/* Cabecera y navegación */
+header.top{box-shadow:0 1px 0 var(--line-soft)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.menub{border-width:1.5px;border-color:var(--line)}
+/* Superficies: borde fino y relieve suave en lugar de bordes gruesos */
+.match,.ncard,.tile,.ccard,.rec,.tsc,.mst,.mlu,.box,.pch,.imc,.chc,.lgempty,.lgp,.recl li,.promo,.nx,.nowc,.cpc,.mvc,.plast li>a,.tyh li,.tl li{box-shadow:inset 0 0 0 1px var(--line-soft),var(--sh-1)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.match:hover,.ncard:hover,.nowc:hover,.tsc:hover,.cpc:hover,.mvc:hover,.ccard:hover{box-shadow:inset 0 0 0 1px var(--line-soft),var(--sh-2)}}
+.match,.ncard{border-left-width:4px}
+.nx,.plast li>a{border-left-width:4px}
+.nowc{border-top-width:4px}
+.match{border-radius:14px}
+/* Baldosas de cifras: arreglo del choque con la línea de tiempo (.tl) y acento fino */
+.tiles .tile.tl{list-style:none;margin:0;padding:.9rem 1rem;border-left:0;max-width:none}
+.tile{border-top:0;position:relative;overflow:hidden}
+.tile.tw::before,.tile.tl::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#1E8A4C}
+.tile.tl::before{background:#C23B3B}
+.tile span{font-size:.85rem}
+/* Botones y controles */
+.btn{border-width:1.5px;letter-spacing:.005em}
+.btn:not(.main):not(.hghost):hover{background:var(--card)}
+input,select,textarea{border-width:1.5px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(215,38,45,.18)}
+.sel select{font:600 1rem var(--body);min-width:14rem;padding:.62rem .9rem;border-radius:12px}
+.tabs button{border:1.5px solid var(--line);font-size:.93rem;padding:.5rem 1rem;transition:background .15s,border-color .15s,color .15s}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-pressed="true"]:hover{border-color:var(--accent)}
+/* Partidos: la vista (Resultados, Clasificación…) como control segmentado propio */
+.ctl{gap:1rem 1.5rem;align-items:flex-end}
+.ctl>.tabs{order:-1;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.25rem;padding:.3rem;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line-soft)}
+.ctl>.tabs button{flex:1 1 auto;border:0;border-radius:10px;padding:.62rem 1rem;background:transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.ctl>.tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ctl>.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:var(--sh-1)}
+.dayw .dimg-open{background:transparent;color:var(--ink);border-color:var(--line);padding:.55rem 1rem;font-size:.93rem}
+.dayw .dimg-open:hover{border-color:var(--ink);box-shadow:none}
+.dayw .xbtn{align-self:center;padding-bottom:.6rem}
+/* Tablas */
+.tbl th{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.55rem .6rem}
+.tbl th .sortb{text-transform:uppercase;letter-spacing:.06em;font-size:inherit}
+.tbl td{padding:.62rem .6rem;vertical-align:middle;border-bottom-color:var(--line-soft)}
+.tbl tbody tr:not(.me):hover td{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.tt{display:flex;align-items:center;line-height:1.2;min-width:0}
+.tt .tlg{width:26px;height:26px}
+.tbl tr.me{box-shadow:0 8px 20px -10px rgba(215,38,45,.6)}
+.tbl tr.me td{color:#fff}
+.zleg{color:var(--muted)}
+/* Plantilla */
+.cw .pcard{flex:1}
+.pc-name{min-height:2.3em;display:flex;align-items:center;justify-content:center;font-size:.95rem;line-height:1.15}
+.pcard{box-shadow:0 10px 24px -14px rgba(0,0,0,.55)}
+/* Inicio: evita que el contenido del bloque principal se salga en móvil */
+.hero2>*{min-width:0}
+.formrow{flex-wrap:wrap}
+.hstats a{transition:background .15s,border-color .15s}
+/* Pie */
+.foot2{justify-content:space-between;flex-wrap:wrap;gap:1rem 1.5rem}
+.fbrand img{width:34px;height:auto;filter:drop-shadow(0 0 1.5px #fff)}
+.fbrand span{color:#BBAAA6}
+/* Diálogos (imagen del día, plantilla campeona) */
+.dimg{box-shadow:0 30px 80px -20px rgba(0,0,0,.55),inset 0 0 0 1px var(--line-soft)}
+.dimg::backdrop{background:rgba(10,6,6,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dimg-h .xbtn{text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;border:1.5px solid var(--line);border-radius:999px;padding:.35rem .85rem}
+.dimg-h .xbtn:hover{border-color:var(--ink)}
+/* Etiquetas oscuras: que no se pierdan sobre fondo oscuro */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.nxc,.mtc,.seas,.tchip,.mt b,.lpos,.chpos,.pbl b,.cph b,.ps b){box-shadow:inset 0 0 0 1px rgba(247,241,238,.22)}}
+:root[data-theme="dark"] :is(.nxc,.mtc,.seas,.tchip,.mt b,.lpos,.chpos,.pbl b,.cph b,.ps b){box-shadow:inset 0 0 0 1px rgba(247,241,238,.22)}
+@media (max-width:640px){
+  .foot2{flex-direction:column;text-align:center}
+  .fbrand{flex-direction:column;gap:.4rem}
+  /* Tablas que caben en el móvil sin desplazamiento lateral */
+  table{min-width:0}
+  .tbl th,.tbl td{padding:.5rem .28rem;font-size:.86rem}
+  .tbl th{font-size:.68rem;letter-spacing:.03em}
+  table.tbl[class="tbl"] th:nth-child(7),table.tbl[class="tbl"] td:nth-child(7),
+  table.tbl[class="tbl"] th:nth-child(8),table.tbl[class="tbl"] td:nth-child(8){display:none}
+  .tt{gap:.4rem;overflow-wrap:anywhere}
+  .tt .tlg{width:20px;height:20px}
+  .tbl.pt td:first-child{overflow-wrap:anywhere}
+  .rk{width:1.3rem}
+  .ctl>.tabs button{padding:.55rem .7rem;font-size:.88rem}
+  .sel select{min-width:0;width:100%}
+  .ctl>.sel{flex:1 1 100%}
+}
+</style><style>artifact-sync,artifact-local{display:contents}</style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
 <div class="wrap">
@@ -834,6 +924,7 @@ h3.grp{letter-spacing:.01em}
   </main>
 
   <footer class="foot2">
+    <div class="fbrand"><img src="crest.png" alt="" width="34" height="40" loading="lazy"><div><b>Novaskil FC</b><span>Clubes Pro · EA FC 27</span></div></div>
     <div class="fsoc"><a href="https://www.tiktok.com/@Novaskilfc" target="_blank" rel="noopener">TikTok · @Novaskilfc</a><a href="https://x.com/NovaskilFC" target="_blank" rel="noopener">X · @NovaskilFC</a></div>
   </footer>
 </div>
