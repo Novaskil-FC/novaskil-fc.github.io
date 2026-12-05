@@ -660,7 +660,6 @@ h3.grp{letter-spacing:.01em}
       <a href="#plantilla">Plantilla</a>
       <a href="#partidos" aria-current="page">Partidos</a>
       <a href="#noticias">Noticias</a>
-      <a href="#fichajes">Fichajes</a>
       <a href="#vitrina">Vitrina</a>
       <a href="#leyendas">Leyendas</a>
       <a href="#unete">Únete</a>
@@ -751,26 +750,6 @@ h3.grp{letter-spacing:.01em}
         <p id="newsMsg" role="status">Claude está redactando…</p>
       </div>
       <div class="news" id="newsList" data-render=""></div>
-    </section>
-
-    <section data-v="fichajes" id="fichajes" aria-labelledby="h-mv">
-      <h2 id="h-mv">Fichajes y ventas</h2>
-      <div id="mvSum" data-render=""></div>
-      <div class="owner-only box" hidden="">
-        <p><strong>Añadir movimiento</strong> (solo lo ves tú).</p>
-        <form id="mvForm" class="addf">
-          <label>Tipo<select name="t"><option value="f">Fichaje</option><option value="v">Venta</option></select></label>
-          <label id="mvPosL">Posición<select name="pos" id="mvPos" required=""><option value="">Elige posición</option><option>POR</option><option>DFC</option><option>CAI</option><option>CAD</option><option>MCD</option><option>MC</option><option>MCO</option><option>DC</option></select></label>
-          <label>Jugador<input name="p" required="" maxlength="40"></label>
-          <label>Club de origen o destino<input name="c" maxlength="40"></label>
-          <label>Perfil en EA FC Stats (ID o enlace, opcional)<input name="pid" maxlength="120"></label>
-          <label>Fecha<input type="date" name="date" required=""></label>
-          <label>Nota (opcional)<input name="n" maxlength="120"></label>
-          <button class="btn main" type="submit">Añadir</button>
-        </form>
-      </div>
-      <div class="tabs" role="group" aria-label="Filtrar movimientos"><button type="button" data-mv="all" aria-pressed="true">Todos</button><button type="button" data-mv="f" aria-pressed="false">Fichajes</button><button type="button" data-mv="v" aria-pressed="false">Ventas</button></div>
-      <div class="mvl" id="mvList" data-render=""></div>
     </section>
 
     <section data-v="vitrina" id="vitrina" aria-labelledby="h-tro">
@@ -1243,6 +1222,7 @@ async function genNews(){
 }
 var mvf='all';
 function renderMoves(){
+  if(!document.getElementById('mvSum'))return;
   var ms=(state.moves||[]).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.id>a.id?1:-1)});
   var nf=ms.filter(function(x){return x.t==='f'}).length;
   document.getElementById('mvSum').innerHTML=ms.length?'<div class="legend"><span><b>'+nf+'</b> fichajes</span><span><b>'+(ms.length-nf)+'</b> ventas</span></div>':'';
@@ -1520,11 +1500,13 @@ document.getElementById('matchList').addEventListener('click',function(ev){
     state.matches.forEach(function(m){if(m.id===id){m.gf=parseInt(gf,10);m.ga=parseInt(ga,10)}})}
   save();
 });
+if(document.getElementById('mvList')){
 document.getElementById('mvForm').addEventListener('submit',function(ev){ev.preventDefault();var f=new FormData(ev.target);state.moves=state.moves||[];state.moves.push(squadHook({id:'v'+Date.now(),t:f.get('t'),pos:f.get('t')==='f'?String(f.get('pos')||''):'',p:String(f.get('p')).trim(),c:String(f.get('c')).trim(),date:f.get('date'),n:String(f.get('n')).trim(),pid:String(f.get('pid')||'').trim()}));save()});
 document.querySelectorAll('[data-mv]').forEach(function(b){b.addEventListener('click',function(){mvf=b.dataset.mv;renderMoves()})});
 var mvT=document.querySelector('#mvForm [name=t]');function mvTog(){var f=mvT.value==='f';document.getElementById('mvPosL').hidden=!f;document.getElementById('mvPos').required=f}
 mvT.addEventListener('change',mvTog);mvTog();
 document.getElementById('mvList').addEventListener('click',function(ev){var b=ev.target.closest('[data-mv-del]');if(!b||!canEdit)return;state.squad=(state.squad||[]).filter(function(q){return q.mv!==b.dataset.mvDel});state.moves=(state.moves||[]).filter(function(x){return x.id!==b.dataset.mvDel});save()});
+}
 document.getElementById('troForm').addEventListener('submit',function(ev){ev.preventDefault();var f=new FormData(ev.target);state.trophies=state.trophies||[];state.trophies.push({id:'t'+Date.now(),n:String(f.get('n')).trim(),p:f.get('p'),k:f.get('k'),c:parseInt(f.get('c'),10)||1});save()});
 document.getElementById('troCase').addEventListener('click',function(ev){if(!canEdit)return;var i=ev.target.closest('[data-tro-inc]'),d=ev.target.closest('[data-tro-del]');
   if(i)(state.trophies||[]).forEach(function(t){if(t.id===i.dataset.troInc)t.c=(t.c||0)+1});
@@ -1648,7 +1630,7 @@ render();
 
 <script>
 (function(){
-var V=['inicio','plantilla','partidos','noticias','fichajes','vitrina','leyendas','alineaciones','unete'],first=true;
+var V=['inicio','plantilla','partidos','noticias','vitrina','leyendas','alineaciones','unete'],first=true;
 function lastSec(){try{var o=JSON.parse(localStorage.getItem('nvsec')||'null');return o&&Date.now()-o.t<20000?o.h:''}catch(e){return ''}}
 window.nvMark=function(){try{var h=(location.hash||'').slice(1);localStorage.setItem('nvsec',JSON.stringify({h:V.indexOf(h)<0?'inicio':h,t:Date.now()}))}catch(e){}};
 var mb=document.getElementById('menuBtn'),hd=document.querySelector('header.top');
@@ -1663,6 +1645,7 @@ function show(){
   else if(raw.indexOf('equipo/')===0){var tn=raw.slice(7);h='equipo';setTimeout(function(){if(window.nvTeam)window.nvTeam(tn)},0)}
   else if(raw.indexOf('clasificacion/')===0){var cn=raw.slice(14);h='partidos';if(window.nvGoComp)window.nvGoComp(cn)}
   else if(raw==='competiciones'){h='partidos'}
+  else if(raw==='fichajes'){h='plantilla'}
   else{if(V.indexOf(h)<0)h=first?lastSec():'';if(V.indexOf(h)<0)h='inicio';document.title='Novaskil FC | Clubes Pro EA FC 27'}
   first=false;menu(false);
   document.querySelectorAll('[data-v]').forEach(function(e){e.hidden=e.dataset.v!==h});
