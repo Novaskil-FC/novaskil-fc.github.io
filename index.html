@@ -721,6 +721,64 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 /* Etiquetas oscuras: que no se pierdan sobre fondo oscuro */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.nxc,.mtc,.seas,.tchip,.mt b,.lpos,.chpos,.pbl b,.cph b,.ps b){box-shadow:inset 0 0 0 1px rgba(247,241,238,.22)}}
 :root[data-theme="dark"] :is(.nxc,.mtc,.seas,.tchip,.mt b,.lpos,.chpos,.pbl b,.cph b,.ps b){box-shadow:inset 0 0 0 1px rgba(247,241,238,.22)}
+/* ===== Vitrina: sala de trofeos ===== */
+.vit{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:2rem 2rem 1.6rem;background:radial-gradient(120% 70% at 50% -10%,#3A1A17 0,#1B1514 55%,#120D0C 100%);color:#FBF8F6;box-shadow:0 24px 60px -24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);margin-bottom:1.5rem}
+.vglow{position:absolute;z-index:-1;left:50%;top:-200px;width:min(900px,140%);height:440px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(245,197,66,.15),transparent 70%);pointer-events:none}
+.tsum{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:0 0 1.6rem}
+.tsum .tbig{display:flex;align-items:baseline;gap:.55rem;margin:0 .8rem 0 0;font-size:1rem;color:#E8DAD6}
+.tsum .tbig b{font:800 3.4rem/1 var(--display);margin:0;vertical-align:0;background:linear-gradient(180deg,#FFF1B8 10%,#D49A12 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tsum .tbig>span{font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem}
+.tsum .tchip{display:flex;align-items:baseline;gap:.45rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:.5rem .9rem;color:#E8DAD6;font-weight:600;font-size:.85rem}
+.tsum .tchip b{font:800 1.4rem/1 var(--display);color:#fff}
+.tfeat{border:1px solid rgba(217,174,78,.35);background:radial-gradient(60% 130% at 14% 50%,rgba(245,197,66,.22),transparent 62%),linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border-radius:22px;padding:1.8rem 2.2rem;gap:2.2rem;margin-bottom:1.8rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tkick{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#F5C542;margin-bottom:.55rem}
+.tfeat h3{font-size:clamp(1.7rem,4.5vw,2.8rem);background:linear-gradient(180deg,#FFF6D6 20%,#E2B44E 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tfeat .tfd{color:#F5D78A}
+.tshelf+.tshelf{margin-top:2rem}
+.tsh{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-bottom:.7rem;margin-bottom:1.1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.tsh b{font:800 1rem var(--display);letter-spacing:.01em}
+.tsh span{color:#BBAAA6;font-size:.85rem;font-weight:600;white-space:nowrap}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.tcase{border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-radius:18px;padding:1.5rem 1rem 1rem;min-height:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.tcase::before{display:none}
+.tbeam{position:absolute;left:50%;top:0;width:160%;height:80%;transform:translateX(-50%);background:conic-gradient(from 160deg at 50% 0,transparent 0deg,rgba(255,236,180,.11) 20deg,transparent 40deg);pointer-events:none}
+.tcase.silver .tbeam{background:conic-gradient(from 160deg at 50% 0,transparent 0deg,rgba(225,232,240,.11) 20deg,transparent 40deg)}
+.tcase .tglow{top:20%;width:180px;height:180px}
+.tci{margin-top:0}
+.tped{position:relative;z-index:1;width:64%;height:12px;margin-top:0;background:radial-gradient(ellipse,rgba(245,197,66,.45),rgba(245,197,66,.08) 45%,transparent 70%)}
+.tcase.silver .tped{background:radial-gradient(ellipse,rgba(220,228,236,.42),rgba(220,228,236,.06) 45%,transparent 70%)}
+.tplq{margin-top:1rem;background:linear-gradient(180deg,#221816,#150F0E);color:#F5D78A;border:1px solid rgba(217,174,78,.45);border-radius:10px;padding:.6rem .7rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px -6px rgba(0,0,0,.6)}
+.tplq b{font:800 .92rem/1.25 var(--display);color:#F5D78A}
+.tcase.silver .tplq{background:linear-gradient(180deg,#221816,#150F0E);color:#DCE3EA;border-color:rgba(200,210,220,.45)}
+.tcase.silver .tplq b{color:#E6ECF2}
+.tplq .tdt{color:#BBAAA6;opacity:1;font-weight:600}
+.tstars i{color:#F5C542}
+.tcase .tcount{top:.8rem;right:.8rem;font-size:.95rem;background:linear-gradient(180deg,#FFE08A,#D49A12);color:#2A1A08;border-radius:99px;padding:.15rem .6rem;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.tgo{position:relative;z-index:1;margin-top:.75rem;font-size:.82rem;font-weight:700;color:#E8DAD6;opacity:.72;transition:opacity .15s,color .15s}
+.tcase.tclk:hover,.tcase.tclk:focus-visible{transform:translateY(-4px);border-color:rgba(217,174,78,.6);box-shadow:0 18px 36px -18px rgba(0,0,0,.8),0 0 0 1px rgba(217,174,78,.25)}
+.tcase.tclk:hover .tgo,.tcase.tclk:focus-visible .tgo{opacity:1;color:#F5C542}
+.tcase.tclk:focus-visible{outline:3px solid #F5C542;outline-offset:3px}
+.thint{margin:1.4rem 0 0;color:#BBAAA6;font-size:.88rem;text-align:center}
+.tplq{margin-top:auto;min-height:4.7rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.tped{margin-bottom:1rem}
+.tplq b{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:640px){
+  .vit{padding:1.4rem 1rem 1.2rem;border-radius:22px}
+  .tsum .tbig{width:100%;margin:0 0 .2rem}
+  .tsum .tbig b{font-size:2.8rem}
+  .tfeat{padding:1.4rem 1.1rem;gap:.6rem}
+  .tfi .tsvg{height:140px;width:auto}
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .tcase{padding:1.2rem .55rem .8rem}
+  .tci .tsvg{height:96px;width:auto}
+  .tcase .tglow{width:130px;height:130px}
+  .tplq{padding:.5rem .4rem}
+  .tplq b{font-size:.7rem;letter-spacing:-.01em}
+  .tplq{min-height:5rem}
+  .tsh b{font-size:.88rem}
+  .tgo{font-size:.72rem;text-align:center}
+  .tcase .tcount{font-size:.8rem;top:.6rem;right:.6rem}
+}
 @media (max-width:640px){
   .foot2{flex-direction:column;text-align:center}
   .fbrand{flex-direction:column;gap:.4rem}
@@ -844,9 +902,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 
     <section data-v="vitrina" id="vitrina" aria-labelledby="h-tro">
       <h2 id="h-tro">Vitrina de trofeos</h2>
-      <p class="lead" id="troSum" data-render=""></p>
-      <div class="vit"><div id="troCase" data-render=""></div></div>
-      <p class="cmeta" id="troHint" hidden>Pulsa un trofeo para ver la plantilla que lo ganó.</p>
+      <div class="vit">
+        <div class="vglow" aria-hidden="true"></div>
+        <p class="tsum" id="troSum" data-render=""></p>
+        <div id="troCase" data-render=""></div>
+        <p class="thint" id="troHint" hidden>Pulsa un trofeo para ver la plantilla que lo ganó.</p>
+      </div>
       <dialog id="champDlg" class="dimg chd" aria-labelledby="chdT">
         <div class="dimg-h"><h3 id="chdT">Plantilla campeona</h3><button type="button" class="xbtn" id="chdClose" aria-label="Cerrar">Cerrar ✕</button></div>
         <div id="chdBody"></div>
@@ -1360,14 +1421,17 @@ function renderTrophies(){
   var ts=state.trophies||[],tot=ts.reduce(function(a,t){return a+(t.c||0)},0),ord=['PS5','PS4'];
   var byP={};ts.forEach(function(t){byP[t.p]=(byP[t.p]||0)+(t.c||1)});
   var ps=Object.keys(byP).sort(function(a,b){return(ord.indexOf(a)<0?9:ord.indexOf(a))-(ord.indexOf(b)<0?9:ord.indexOf(b))});
-  document.getElementById('troSum').innerHTML=tot?'<span class="tbig"><b>'+tot+'</b> títulos</span>'+ps.map(function(p){return'<span class="tchip">'+esc(p)+' <b>'+byP[p]+'</b></span>'}).join(''):'';
+  document.getElementById('troSum').innerHTML=tot?'<span class="tbig"><b>'+tot+'</b><span>títulos</span></span>'+ps.map(function(p){return'<span class="tchip"><b>'+byP[p]+'</b><span>en '+esc(p)+'</span></span>'}).join(''):'';
   var feat=ts.filter(function(t){return t.k==='globe'}),rest=ts.filter(function(t){return t.k!=='globe'});
   rest.sort(function(a,b){return(ord.indexOf(a.p)-ord.indexOf(b.p))||((b.c||1)-(a.c||1))});
   function stars(n){var s='';for(var i=0;i<Math.min(n,10);i++)s+='<i>★</i>';return n>1?'<div class="tstars" aria-label="'+n+' veces">'+s+'</div>':''}
   function edit(t){return canEdit?'<div class="ta"><button class="xbtn" data-tro-inc="'+t.id+'">+1</button><button class="xbtn" data-tro-del="'+t.id+'">Borrar</button></div>':''}
   var h='';
-  feat.forEach(function(t){h+='<article class="tfeat"><div class="tglow"></div><div class="tfi">'+troIcon(t.k,190)+'</div><div class="tft"><span class="tplat">'+esc(t.p)+'</span><h3>'+esc(t.n)+'</h3><p>'+esc(t.note||('Campeones del mundo: Novaskil FC fue el mejor equipo de '+t.p+'.'))+'</p>'+(t.d?'<p class="tfd">'+esc(fmtD(t.d,{day:'numeric',month:'long',year:'numeric'}))+'</p>':'')+(t.c>1?'<b class="tcount">x'+t.c+'</b>':'')+edit(t)+'</div></article>'});
-  h+='<div class="tgrid">'+rest.map(function(t){return'<article class="tcase '+(t.k==='cup2'?'silver':'gold')+(t.nopl?'':' tclk')+'"'+(t.nopl?'':' data-champ="'+esc(t.id)+'" role="button" tabindex="0" aria-label="Ver la plantilla campeona de '+esc(t.n)+'"')+'><span class="tplat">'+esc(t.p)+'</span>'+(t.c>1?'<b class="tcount">x'+t.c+'</b>':'')+'<div class="tglow"></div><div class="tci">'+troIcon(t.k,150)+'</div><div class="tped"></div><div class="tplq"><b>'+esc(t.n)+'</b>'+(t.d?'<span class="tdt">'+esc(fmtD(t.d,{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+stars(t.c||1)+'</div>'+edit(t)+'</article>'}).join('')+'</div>';
+  feat.forEach(function(t){h+='<article class="tfeat"><div class="tglow"></div><div class="tfi">'+troIcon(t.k,190)+'</div><div class="tft"><span class="tkick">Título más importante</span><span class="tplat">'+esc(t.p)+'</span><h3>'+esc(t.n)+'</h3><p>'+esc(t.note||('Campeones del mundo: Novaskil FC fue el mejor equipo de '+t.p+'.'))+'</p>'+(t.d?'<p class="tfd">'+esc(fmtD(t.d,{day:'numeric',month:'long',year:'numeric'}))+'</p>':'')+(t.c>1?'<b class="tcount">x'+t.c+'</b>':'')+edit(t)+'</div></article>'});
+  function caseHtml(t){var clk=!t.nopl;return'<article class="tcase '+(t.k==='cup2'?'silver':'gold')+(clk?' tclk':'')+'"'+(clk?' data-champ="'+esc(t.id)+'" role="button" tabindex="0" aria-label="Ver la plantilla campeona de '+esc(t.n)+'"':'')+'>'+(t.c>1?'<b class="tcount" aria-label="'+t.c+' veces">×'+t.c+'</b>':'')+'<div class="tbeam"></div><div class="tglow"></div><div class="tci">'+troIcon(t.k,132)+'</div><div class="tped"></div><div class="tplq"><b>'+esc(t.n)+'</b>'+(t.d?'<span class="tdt">'+esc(fmtD(t.d,{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+stars(t.c||1)+'</div>'+(clk?'<span class="tgo">Ver plantilla campeona →</span>':'')+edit(t)+'</article>'}
+  var grp=[];rest.forEach(function(t){var g=grp.filter(function(x){return x.p===t.p})[0];if(!g){g={p:t.p,l:[]};grp.push(g)}g.l.push(t)});
+  var ERA={PS5:'Era PS5 · EA SPORTS FC 27',PS4:'Era PS4'};
+  h+=grp.map(function(g){var n=g.l.reduce(function(a,t){return a+(t.c||1)},0);return'<div class="tshelf"><div class="tsh"><b>'+esc(ERA[g.p]||g.p)+'</b><span>'+n+(n===1?' título':' títulos')+'</span></div><div class="tgrid">'+g.l.map(caseHtml).join('')+'</div></div>'}).join('');
   document.getElementById('troCase').innerHTML=ts.length?h:'<p class="lead">Aún no hay trofeos en la vitrina.</p>';
 }
 var SL=['Portero','Defensa 1','Defensa 2','Defensa 3','Carrilero izq.','MC 1','MC 2','Carrilero der.','MCO','DC 1','DC 2'];
