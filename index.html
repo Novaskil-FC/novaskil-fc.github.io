@@ -1430,8 +1430,8 @@ function renderTrophies(){
   var byP={};ts.forEach(function(t){byP[t.p]=(byP[t.p]||0)+(t.c||1)});
   var ps=Object.keys(byP).sort(function(a,b){return(ord.indexOf(a)<0?9:ord.indexOf(a))-(ord.indexOf(b)<0?9:ord.indexOf(b))});
   document.getElementById('troSum').innerHTML=tot?'<span class="tbig"><b>'+tot+'</b><span>títulos</span></span>'+ps.map(function(p){return'<span class="tchip"><b>'+byP[p]+'</b><span>en '+esc(p)+'</span></span>'}).join('')+(nasc?'<span class="tchip tchip-up"><b>'+nasc+'</b><span>'+(nasc===1?'ascenso':'ascensos')+'</span></span>':''):'';
-  var feat=[],rest=ts.slice();
-  rest.sort(function(a,b){return(ord.indexOf(a.p)-ord.indexOf(b.p))||((b.c||1)-(a.c||1))});
+  var feat=[],rest=asc.concat(ts);
+  rest.sort(function(a,b){return(ord.indexOf(a.p)-ord.indexOf(b.p))||((b.k==='up')-(a.k==='up'))||((b.c||1)-(a.c||1))});
   function stars(n){var s='';for(var i=0;i<Math.min(n,10);i++)s+='<i>★</i>';return n>1?'<div class="tstars" aria-label="'+n+' veces">'+s+'</div>':''}
   function edit(t){return canEdit?'<div class="ta"><button class="xbtn" data-tro-inc="'+t.id+'">+1</button><button class="xbtn" data-tro-del="'+t.id+'">Borrar</button></div>':''}
   var h='';
@@ -1439,8 +1439,7 @@ function renderTrophies(){
   function caseHtml(t){var clk=!t.nopl;return'<article class="tcase '+(t.k==='cup2'?'silver':'gold')+(clk?' tclk':'')+'"'+(clk?' data-champ="'+esc(t.id)+'" role="button" tabindex="0" aria-label="'+(t.k==='up'?'Ver la plantilla del ':'Ver la plantilla campeona de ')+esc(t.n)+'"':'')+'>'+(t.c>1?'<b class="tcount" aria-label="'+t.c+' veces">×'+t.c+'</b>':'')+'<div class="tbeam"></div><div class="tglow"></div><div class="tci">'+troIcon(t.k,132)+'</div><div class="tped"></div><div class="tplq"><b>'+esc(t.n)+'</b>'+(t.d?'<span class="tdt">'+esc(fmtD(t.d,{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+(t.k==='up'&&t.note?'<span class="tsub">'+esc(t.note)+'</span>':'')+stars(t.c||1)+'</div>'+(clk?'<span class="tgo">'+(t.k==='up'?'Ver plantilla del ascenso →':'Ver plantilla campeona →')+'</span>':'')+edit(t)+'</article>'}
   var grp=[];rest.forEach(function(t){var g=grp.filter(function(x){return x.p===t.p})[0];if(!g){g={p:t.p,l:[]};grp.push(g)}g.l.push(t)});
   var ERA={PS5:'Era PS5 · EA SPORTS FC 27',PS4:'Era PS4'};
-  h+=grp.map(function(g){var n=g.l.reduce(function(a,t){return a+(t.c||1)},0);return'<div class="tshelf"><div class="tsh"><b>'+esc(ERA[g.p]||g.p)+'</b><span>'+n+(n===1?' título':' títulos')+'</span></div><div class="tgrid">'+g.l.map(caseHtml).join('')+'</div></div>'}).join('');
-  if(asc.length)h+='<div class="tshelf tshelf-up"><div class="tsh"><b>Ascensos</b><span>'+nasc+(nasc===1?' ascenso':' ascensos')+'</span></div><div class="tgrid">'+asc.map(caseHtml).join('')+'</div></div>';
+  h+=grp.map(function(g){var n=g.l.reduce(function(a,t){return a+(t.k==='up'?0:(t.c||1))},0),na=g.l.reduce(function(a,t){return a+(t.k==='up'?(t.c||1):0)},0);return'<div class="tshelf"><div class="tsh"><b>'+esc(ERA[g.p]||g.p)+'</b><span>'+n+(n===1?' título':' títulos')+(na?' · '+na+(na===1?' ascenso':' ascensos'):'')+'</span></div><div class="tgrid">'+g.l.map(caseHtml).join('')+'</div></div>'}).join('');
   document.getElementById('troCase').innerHTML=all.length?h:'<p class="lead">Aún no hay trofeos en la vitrina.</p>';
 }
 var SL=['Portero','Defensa 1','Defensa 2','Defensa 3','Carrilero izq.','MC 1','MC 2','Carrilero der.','MCO','DC 1','DC 2'];
