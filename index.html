@@ -867,7 +867,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
       <a href="#partidos" aria-current="page">Partidos</a>
       <a href="#noticias">Noticias</a>
       <a href="#vitrina">Vitrina</a>
-      <a href="#leyendas">Leyendas</a>
       <a href="#unete">Únete</a>
     <a href="#alineaciones" class="owner-only" hidden="">Alineaciones</a>
     </nav>
@@ -930,7 +929,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
           <div class="dimg-p"><canvas id="dimgCv" width="1920" height="1080" role="img" aria-label="Vista previa de la imagen"></canvas></div>
           <div class="dimg-b"><button type="button" class="btn main" id="dimgDl">Descargar imagen</button><button type="button" class="btn" id="dimgSh" hidden>Compartir</button></div>
         </dialog>
-        <div class="tabs" role="group" aria-label="Vista"><button type="button" data-view="res" aria-pressed="true">Resultados</button><button type="button" data-view="cla" aria-pressed="false">Clasificación</button><button type="button" data-view="cal" aria-pressed="false">Calendario</button><button type="button" data-view="rec" aria-pressed="false">Récords y rachas</button><button type="button" data-view="stat" aria-pressed="false">Estadísticas</button></div>
+        <div class="tabs" role="group" aria-label="Vista"><button type="button" data-view="res" aria-pressed="true">Resultados</button><button type="button" data-view="cla" aria-pressed="false">Clasificación</button><button type="button" data-view="cal" aria-pressed="false">Calendario</button><button type="button" data-view="stat" aria-pressed="false">Estadísticas</button></div>
       </div>
       <div id="summary" data-render=""></div>
       <div class="owner-only box" hidden="">
@@ -981,12 +980,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
           <button class="btn main" type="submit">Añadir trofeo</button>
         </form>
       </div>
-    </section>
-
-    <section data-v="leyendas" id="leyendas" aria-labelledby="h-ley">
-      <h2 id="h-ley">Leyendas del club</h2>
-      <p class="lead">Solo los más grandes de Novaskil FC: jugadores con 100 partidos oficiales o más, o que han ganado títulos muy importantes siendo fijos en el equipo.</p>
-      <div id="legBox" data-render=""></div>
     </section>
 
     <section data-v="alineaciones" id="alineaciones" aria-labelledby="h-al">
@@ -1066,7 +1059,7 @@ function key(m){return m.date+' '+(m.time||'00:00')}
 function fd(m){var d=new Date(m.date+'T12:00');return isNaN(d)?m.date:d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+(m.time?', '+m.time:'')}
 var COMPS=['VPCL ONE','AFJ 5B','VPG 5A','ECL 3A'],view='res',comp='all',day='',sortBy='m',pf='all';
 function saveUI(){try{localStorage.setItem('nvui',JSON.stringify({comp:comp,view:view,day:day,sortBy:sortBy,pf:pf,y:window.scrollY,t:Date.now()}))}catch(e){}}
-function loadUI(){try{var u=JSON.parse(localStorage.getItem('nvui')||'null');if(u){if(u.comp==='all'||COMPS.indexOf(u.comp)>=0)comp=u.comp;if(['res','cla','stat','cal','rec'].indexOf(u.view)>=0)view=u.view;day=u.day||'';if(['a','g','s','v','m'].indexOf(u.sortBy)>=0)sortBy=u.sortBy;if(['all','played','pending'].indexOf(u.pf)>=0)pf=u.pf;return u}}catch(e){}return null}
+function loadUI(){try{var u=JSON.parse(localStorage.getItem('nvui')||'null');if(u){if(u.comp==='all'||COMPS.indexOf(u.comp)>=0)comp=u.comp;if(['res','cla','stat','cal'].indexOf(u.view)>=0)view=u.view;day=u.day||'';if(['a','g','s','v','m'].indexOf(u.sortBy)>=0)sortBy=u.sortBy;if(['all','played','pending'].indexOf(u.pf)>=0)pf=u.pf;return u}}catch(e){}return null}
 var ui0=loadUI();
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
 function f1(v){return v==null?'-':v.toFixed(1)}
@@ -1231,49 +1224,6 @@ function icsDownload(){
   L.push('END:VCALENDAR');
   var b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='novaskil-partidos.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 }
-function recView(mine){
-  var ms=mine.filter(function(m){return pl(m)&&m.date<=TODAY}).sort(function(a,b){return key(a)<key(b)?-1:1});
-  if(ms.length<3)return'';
-  function lbl(m){return(m.home===false?esc(m.rival)+' '+m.ga+'-'+m.gf+' Novaskil':'Novaskil '+m.gf+'-'+m.ga+' '+esc(m.rival))}
-  function lnk(m){return'<a href="#partido/'+m.id+'">'+lbl(m)+'</a><span class="cmeta"> · '+esc(m.comp)+' · '+esc(fd(m))+'</span>'}
-  var bw=ms.filter(function(m){return m.gf>m.ga}).sort(function(a,b){return(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf})[0],
-      bl=ms.filter(function(m){return m.gf<m.ga}).sort(function(a,b){return(b.ga-b.gf)-(a.ga-a.gf)||b.ga-a.ga})[0],
-      mg=ms.slice().sort(function(a,b){return(b.gf+b.ga)-(a.gf+a.ga)})[0];
-  function streak(test){var best=0,cur=0,bs=null,be=null,s=null;ms.forEach(function(m){if(test(m)){if(!cur)s=m;cur++;if(cur>best){best=cur;bs=s;be=m}}else cur=0});var now=0;for(var i=ms.length-1;i>=0&&test(ms[i]);i--)now++;return{best:best,from:bs,to:be,now:now}}
-  var W=streak(function(m){return m.gf>m.ga}),U=streak(function(m){return m.gf>=m.ga}),C=streak(function(m){return m.ga===0}),S=streak(function(m){return m.gf>0}),cs=ms.filter(function(m){return m.ga===0}).length;
-  var last=ms[ms.length-1],lk=rs(last),cn=0;for(var i=ms.length-1;i>=0&&rs(ms[i])===lk;i--)cn++;
-  var curTxt=cn+' '+(lk==='w'?(cn>1?'victorias':'victoria'):lk==='d'?(cn>1?'empates':'empate'):(cn>1?'derrotas':'derrota'))+' seguid'+(cn>1?(lk==='w'||lk==='l'?'as':'os'):(lk==='w'||lk==='l'?'a':'o'));
-  function dm(m){return new Date(m.date+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}function rng(x){return x.from?'<span class="cmeta">Del '+dm(x.from)+' al '+dm(x.to)+'</span>':''}
-  function card(ic,t,v,sub){return'<article class="rec"><span class="rect">'+ic+' '+t+'</span><b class="recv">'+v+'</b><span class="recs">'+sub+'</span></article>'}
-  var h='<h3 class="grp">Rachas</h3><div class="recs2"><article class="rec now m-'+lk+'"><span class="rect">Racha actual</span><b class="recv">'+cn+'</b><span class="recs">'+curTxt+'</span>'+(U.now>=2?'<span class="cmeta">'+U.now+' partidos seguidos sin perder</span>':'')+'</article>'+
-    card('🔥','Mejor racha de victorias',W.best,rng(W))+card('🛡️','Mejor racha sin perder',U.best,rng(U))+card('🧤','Porterías a cero seguidas',C.best,rng(C)+'<span class="cmeta">'+cs+' porterías a cero en total</span>')+card('⚽','Partidos seguidos marcando',S.best,rng(S))+'</div>';
-  h+='<h3 class="grp">Récords del club</h3><ul class="recl">'+(bw?'<li><b>Mayor victoria</b>'+lnk(bw)+'</li>':'')+(bl?'<li><b>Mayor derrota</b>'+lnk(bl)+'</li>':'')+(mg?'<li><b>Partido con más goles</b>'+lnk(mg)+'</li>':'')+'</ul>';
-  var ind=[];ms.forEach(function(m){(m.lu||[]).forEach(function(x){ind.push({n:x.n,g:x.g||0,a:x.a||0,r:x.r,m:m})})});
-  var ht=ind.filter(function(x){return x.g>=3}).sort(function(a,b){return b.g-a.g||key(b.m).localeCompare(key(a.m))}),
-      mxg=ind.slice().sort(function(a,b){return b.g-a.g})[0],mxa=ind.slice().sort(function(a,b){return b.a-a.a})[0],tens=ind.filter(function(x){return x.r===10});
-  var HC={};ht.forEach(function(x){HC[x.n]=(HC[x.n]||0)+1});
-  h+='<h3 class="grp">Récords individuales</h3><ul class="recl">';
-  if(mxg&&mxg.g)h+='<li><b>Más goles en un partido</b><a href="#jugador/'+encodeURIComponent(mxg.n)+'">'+esc(mxg.n)+'</a> · '+mxg.g+' goles <span class="cmeta">· '+lbl(mxg.m)+' ('+esc(mxg.m.comp)+')</span></li>';
-  if(mxa&&mxa.a)h+='<li><b>Más asistencias en un partido</b><a href="#jugador/'+encodeURIComponent(mxa.n)+'">'+esc(mxa.n)+'</a> · '+mxa.a+' asistencias <span class="cmeta">· '+lbl(mxa.m)+' ('+esc(mxa.m.comp)+')</span></li>';
-  if(ht.length)h+='<li><b>Hat-tricks ('+ht.length+')</b>'+Object.keys(HC).sort(function(a,b){return HC[b]-HC[a]}).map(function(n){return'<a href="#jugador/'+encodeURIComponent(n)+'">'+esc(n)+'</a> ×'+HC[n]}).join(' · ')+'</li>';
-  if(tens.length){var TC={};tens.forEach(function(x){TC[x.n]=(TC[x.n]||0)+1});h+='<li><b>Partidos con un 10 ('+tens.length+')</b>'+Object.keys(TC).sort(function(a,b){return TC[b]-TC[a]}).map(function(n){return'<a href="#jugador/'+encodeURIComponent(n)+'">'+esc(n)+'</a> ×'+TC[n]}).join(' · ')+'</li>'}
-  h+='</ul>';
-  var PS={};ms.forEach(function(m,i){(m.lu||[]).forEach(function(x){(PS[x.n]=PS[x.n]||[]).push({i:i,m:m,x:x,n:x.n})})});
-  function pst(test,strict){var R={v:0,w:[]};Object.keys(PS).forEach(function(n){var cur=0,s=null,prev=-9,bv=0,bs=null,be=null;PS[n].forEach(function(q){if(strict&&q.i!==prev+1)cur=0;prev=q.i;if(test(q)){if(!cur)s=q.m;cur++;if(cur>bv){bv=cur;bs=s;be=q.m}}else cur=0});if(bv>R.v)R={v:bv,w:[]};if(bv&&bv===R.v)R.w.push({n:n,f:bs,t:be})});return R}
-  function who(R,u){return R.w.slice(0,4).map(function(w){return'<a href="#jugador/'+encodeURIComponent(w.n)+'">'+esc(w.n)+'</a>'}).join(' · ')+' · '+R.v+' '+u+(R.w.length===1?' <span class="cmeta">· del '+dm(R.w[0].f)+' al '+dm(R.w[0].t)+'</span>':'')}
-  var sG=pst(function(q){return q.x.g>0}),sA=pst(function(q){return q.x.a>0}),sM=pst(function(q){return q.m.mvp===q.n}),sP=pst(function(){return true},true),s8=pst(function(q){return q.x.r>=8});
-  var mga=ind.filter(function(x){return x.g+x.a>0}).sort(function(a,b){return(b.g+b.a)-(a.g+a.a)||b.g-a.g})[0];
-  h+='<h3 class="grp">Rachas individuales</h3><ul class="recl">';
-  if(sG.v>=2)h+='<li><b>Más partidos seguidos marcando</b>'+who(sG,'partidos')+'</li>';
-  if(sA.v>=2)h+='<li><b>Más partidos seguidos asistiendo</b>'+who(sA,'partidos')+'</li>';
-  if(sM.v>=2)h+='<li><b>Más veces MVP seguidas</b>'+who(sM,'seguidas')+'</li>';
-  if(s8.v>=2)h+='<li><b>Más partidos seguidos con 8 o más</b>'+who(s8,'partidos')+'</li>';
-  if(sP.v>=2)h+='<li><b>Más partidos seguidos jugando</b>'+who(sP,'partidos')+'</li>';
-  if(mga)h+='<li><b>Más goles + asistencias en un partido</b><a href="#jugador/'+encodeURIComponent(mga.n)+'">'+esc(mga.n)+'</a> · '+mga.g+' goles y '+mga.a+' asistencias <span class="cmeta">· '+lbl(mga.m)+' ('+esc(mga.m.comp)+')</span></li>';
-  h+='</ul><p class="cmeta">Las rachas individuales cuentan los partidos seguidos que jugó cada uno; «jugando» cuenta partidos seguidos del club sin faltar a ninguno.</p>';
-  if(ht.length)h+='<details class="lud"><summary>Ver todos los hat-tricks</summary><ul class="recl">'+ht.map(function(x){return'<li><b>'+esc(x.n)+' · '+x.g+' goles</b>'+lnk(x.m)+'</li>'}).join('')+'</ul></details>';
-  return h;
-}
 var TID={'rcd-robacobre':191,'rikisimo-splash':1291,'nyto-esports':76,'novaskil-fc':1271,'aguilas-doradas':230,'athletic-vortex':1251,'venus-esports':405,'sinsajo-imperial':715,'adictos-cf':461,'elbayo':1353,'futbol-papa-fc':232,'iberican-armour':1261,'th-original-fc':1281,'prime-kronos':1263,'the-furias-esports':1365,'schalke-temeto':1361,'prime-sports':1274,'street-legends':49,'black-owls-fc':322,'k4mikaze-esports':1262,'nexo-arena-club':1268,'motilones-fcd':670,'sobrenaturales-fc':1280,'krutz-esports':1342,'asylum-gaming':1336,'sector-colokon':1278,'evils-rabbits':1258,'atletico-tempestad':1337,'aureon-esports':1304,'rex-taurus-fc':1276,'payo-vallecanoo':77,'plaza-barcelona':1100,'troit1a-lgf':404,'acho-team':1335,'pibes-locos':1273,'fererico-pn':51,'siblings-fc':1279,'rovella-esports':1277,'lospimpollos':1343,'biota-fc':639,'928-fc':1248,'real-tauros':1309,'golden-lions':399,'los-kangris-fc':336,'m0dx-gaming':256,'genesis-esports':79,'racing-spain':1275};
 function isUs(n){return /novaskil/i.test(n)}
 function cLink(c,cls){return'<a class="'+(cls||'nxc')+' clk" href="#clasificacion/'+encodeURIComponent(c)+'" title="Ver clasificación de '+esc(c)+'">'+esc(c)+'</a>'}
@@ -1376,20 +1326,19 @@ function statView(mine){
 function render(){
   syncRoster();
   var ap=state.matches.filter(function(m){return pl(m)&&m.date<=TODAY}).sort(function(a,b){return key(b)<key(a)?-1:1}),fr=document.getElementById('formDots');
-  fr.hidden=!ap.length;var rk=ap.length?rs(ap[0]):'',rn=0;while(rn<ap.length&&rs(ap[rn])===rk)rn++;fr.innerHTML=ap.length?'<span>Últimos:</span>'+ap.slice(0,5).map(function(m){return'<span class="dotf '+rs(m)+'" title="'+T[rs(m)]+'">'+L[rs(m)]+'</span>'}).join('')+(rn>=2?'<a class="rbadge m-'+rk+'" href="#partidos" data-goto-rec="1">'+(rk==='w'?'🔥 ':'')+rn+(rk==='w'?' victorias':rk==='d'?' empates':' derrotas')+' seguid'+(rk==='d'?'os':'as')+'</a>':''):'';
+  fr.hidden=!ap.length;var rk=ap.length?rs(ap[0]):'',rn=0;while(rn<ap.length&&rs(ap[rn])===rk)rn++;fr.innerHTML=ap.length?'<span>Últimos:</span>'+ap.slice(0,5).map(function(m){return'<span class="dotf '+rs(m)+'" title="'+T[rs(m)]+'">'+L[rs(m)]+'</span>'}).join('')+(rn>=2?'<a class="rbadge m-'+rk+'" href="#partidos">'+(rk==='w'?'🔥 ':'')+rn+(rk==='w'?' victorias':rk==='d'?' empates':' derrotas')+' seguid'+(rk==='d'?'os':'as')+'</a>':''):'';
   document.querySelectorAll('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.view===view))});
   var mine=state.matches.filter(function(m){return comp==='all'||m.comp===comp});
   document.getElementById('summary').innerHTML='';
   document.getElementById('dayBox').hidden=view!=='res';
   document.getElementById('pfBox').hidden=view!=='res';
   document.querySelectorAll('[data-pf]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pf===pf))});
-  document.getElementById('matchList').innerHTML=view==='res'?resView(mine):view==='cla'?(comp==='all'?COMPS:[comp]).map(standTable).join(''):view==='cal'?calView(mine):view==='rec'?(recView(mine)||'<p class="lead">Todavía no hay suficientes partidos.</p>'):statView(mine);
+  document.getElementById('matchList').innerHTML=view==='res'?resView(mine):view==='cla'?(comp==='all'?COMPS:[comp]).map(standTable).join(''):view==='cal'?calView(mine):statView(mine);
   saveUI();
   renderNews();
   renderMoves();
   renderTrophies();
   renderChamps();
-  renderLegends();
   renderAl();
   renderSquad();
   nowBox();
@@ -1483,17 +1432,6 @@ function titlesOf(n){var o=[];(state.trophies||[]).forEach(function(t){troEds(t)
 function edLabel(t,e,i){return e.y?e.y:(t.c||1)>1?'Título '+(i+1):''}
 function champHtml(t){var eds=troEds(t);return'<header class="chdh"><span class="chi">'+troIcon(t.k,56)+'</span><div><b>'+esc(t.n)+'</b><span class="cmeta">'+esc(t.p)+((t.c||1)>1?' · '+t.c+' títulos':'')+'</span></div></header>'+eds.map(function(e,i){var lb=edLabel(t,e,i);return'<div class="che">'+(lb?'<span class="chl">'+esc(lb)+'</span>':'')+(e.lu?'<div class="chlu">'+e.lu.map(function(g){return'<div class="chlr"><b class="chpos">'+esc(g[0])+'</b><div class="chps">'+g[1].map(plLink).join('')+'</div></div>'}).join('')+'</div>':(e.pl||[]).length?'<div class="chps">'+e.pl.map(plLink).join('')+'</div>':'<p class="cmeta">Plantilla campeona por confirmar.</p>')+(e.res&&e.res.length?(function(){var gf=0,ga=0,w=0;e.res.forEach(function(r){gf+=r[2];ga+=r[3];if(r[2]>r[3])w++});return'<h4 class="chrt">Camino al título</h4><p class="cmeta">'+w+' victorias en '+e.res.length+' partidos · '+gf+' goles a favor y '+ga+' en contra</p><ol class="chres">'+e.res.map(function(r){var k=r[2]>r[3]?'w':r[2]===r[3]?'d':'l';return'<li class="m-'+k+'"><span class="chf">'+esc(r[0])+'</span><span class="chr">'+logo(r[1])+'<span>'+esc(r[1])+'</span></span><b>'+r[2]+' - '+r[3]+'</b></li>'}).join('')+'</ol>'})():'')+'</div>'}).join('')}
 function renderChamps(){var hi=document.getElementById('troHint');if(hi)hi.hidden=!(state.trophies||[]).some(function(t){return!t.nopl})}
-function renderLegends(){var box=document.getElementById('legBox');if(!box)return;var LIM=100;
-  var P={};state.matches.filter(function(m){return pl(m)&&m.date<=TODAY}).forEach(function(m){(m.lu||[]).forEach(function(x){var q=P[x.n]=P[x.n]||{n:x.n,a:0,g:0,s:0,mv:0};q.a++;q.g+=x.g||0;q.s+=x.a||0});if(m.mvp&&P[m.mvp])P[m.mvp].mv++});
-  var cur=(state.legends||[]),by={};cur.forEach(function(l){by[l.n]=l});
-  Object.keys(P).forEach(function(n){if(P[n].a>=LIM&&!by[n])by[n]={n:n,t:'Centenario'}});
-  var L=Object.keys(by).map(function(n){var l=by[n];l.st=P[n]||{a:0,g:0,s:0,mv:0};return l}).sort(function(a,b){return b.st.a-a.st.a});
-  var h='';
-  if(L.length)h+='<div class="lgg">'+L.map(function(l){var tt=titlesOf(l.n),s=l.st;return'<article class="lgc"><span class="lgk">'+esc(l.t||'Leyenda')+'</span><h3>'+plLink(l.n)+'</h3>'+(l.d?'<p>'+esc(l.d)+'</p>':'')+'<p class="lgs"><b>'+s.a+'</b> partidos · <b>'+s.g+'</b> goles · <b>'+s.s+'</b> asist. · <b>'+s.mv+'</b> MVP</p>'+(tt.length?'<p class="lgt">🏆 '+tt.map(function(o){return esc(o.t.n)}).join(' · ')+'</p>':'')+'</article>'}).join('')+'</div>';
-  else h+='<div class="lgempty"><b>Todavía no hay leyendas.</b><p>Solo entran los jugadores que lleguen a los '+LIM+' partidos oficiales con el club, o los que ganen títulos muy importantes habiendo jugado muchos partidos.</p></div>';
-  var nx=Object.keys(P).map(function(n){return P[n]}).filter(function(q){return q.a<LIM&&!by[q.n]&&(state.squad||[]).some(function(s){return s.n===q.n})}).sort(function(a,b){return b.a-a.a}).slice(0,6);
-  if(nx.length)h+='<h3 class="grp">Camino a los '+LIM+' partidos</h3><div class="lgnx">'+nx.map(function(q){return'<div class="lgp"><a href="#jugador/'+encodeURIComponent(q.n)+'">'+esc(q.n)+'</a><span class="pbt"><i style="width:'+(q.a/LIM*100).toFixed(1)+'%"></i></span><span class="cmeta">'+q.a+' / '+LIM+' · le faltan '+(LIM-q.a)+'</span></div>'}).join('')+'</div>';
-  box.innerHTML=h}
 function renderTrophies(){
   var all=state.trophies||[],asc=all.filter(function(t){return t.k==='up'}),ts=all.filter(function(t){return t.k!=='up'}),tot=all.reduce(function(a,t){return a+(t.c||1)},0),ord=['PS5','PS4'];
   var byP={};all.forEach(function(t){byP[t.p]=(byP[t.p]||0)+(t.c||1)});
@@ -1890,7 +1828,7 @@ document.getElementById('dayClear').addEventListener('click',function(){day='';d
 document.getElementById('matchList').addEventListener('click',function(ev){var b=ev.target.closest('[data-sort]');if(b){sortBy=b.dataset.sort;render()}});
 document.getElementById('compSel').addEventListener('change',function(e){comp=e.target.value;render()});
 document.getElementById('matchList').addEventListener('click',function(e){var b=e.target.closest('[data-calm]');if(b){calM=b.dataset.calm;render();return}if(e.target.closest('#icsBtn'))icsDownload()});
-document.getElementById('formDots').addEventListener('click',function(e){if(e.target.closest('[data-goto-rec]')){view='rec';comp='all';document.getElementById('compSel').value='all';render()}});
+
 document.getElementById('pfBox').addEventListener('click',function(e){var b=e.target.closest('[data-pf]');if(!b)return;pf=b.dataset.pf;render()});
 document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.view;render()})});
 render();
@@ -1907,7 +1845,7 @@ render();
 
 <script>
 (function(){
-var V=['inicio','plantilla','partidos','noticias','vitrina','leyendas','alineaciones','unete'],first=true;
+var V=['inicio','plantilla','partidos','noticias','vitrina','alineaciones','unete'],first=true;
 function lastSec(){try{var o=JSON.parse(localStorage.getItem('nvsec')||'null');return o&&Date.now()-o.t<20000?o.h:''}catch(e){return ''}}
 window.nvMark=function(){try{var h=(location.hash||'').slice(1);localStorage.setItem('nvsec',JSON.stringify({h:V.indexOf(h)<0?'inicio':h,t:Date.now()}))}catch(e){}};
 var mb=document.getElementById('menuBtn'),hd=document.querySelector('header.top');
