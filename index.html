@@ -862,7 +862,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
   .ctl>.sel{flex:1 1 100%}
 }
 </style><style>artifact-sync,artifact-local{display:contents}</style>
-<style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
+<style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><script>
+window.goatcounter={no_onload:true};
+function nvCount(o){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count(o)}catch(e){}}
+function nvCountView(){var h=(location.hash||'#inicio').split('/'),sec=h[0],sub=h.slice(1).join('/');nvCount({path:'/'+sec+(sub?'/'+decodeURIComponent(sub):''),title:document.title})}
+window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
+</script>
+<script data-goatcounter="https://magusiyo.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="nvCountView()"></script>
+</head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -2003,6 +2010,7 @@ button.btn.hghost{background:transparent;font:600 1.0625rem var(--body);cursor:p
     var j=join;join=null;
     var txt='¡Hola, Novaskil FC! Me gustaría hacer una prueba para el equipo.\nID de EA: '+j.id+'\nPosición: '+j.pos+'\nDisponibilidad (L-X, 22:20-00:00): '+j.disp+'\nMicrófono: '+j.mic;
     var warn=/^no/i.test(j.mic)||/^no/i.test(j.disp)?'<br><br>⚠️ Ojo: el micro y jugar en nuestro horario son importantes para el club. Escríbenos igualmente y lo hablamos.':'';
+    nvCount({path:'chat-prueba-preparada',title:'Prueba preparada en el chat',event:true});
     var d=say('¡Listo! Este es tu mensaje. Envíanoslo por mensaje directo y el club te responderá para la prueba.'+warn+'<div class="msg">'+e(txt)+'</div><div class="nvb-acts"><a href="https://x.com/messages/compose?recipient_id='+X_ID+'&text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar por X</a><button type="button" class="gh" data-copy>Copiar mensaje</button><a class="gh" href="'+TT_URL+'" target="_blank" rel="noopener">Abrir TikTok</a></div>');
     d.querySelector('[data-copy]').onclick=function(){var b=this;function ok(){b.textContent='Copiado ✓'}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,function(){fallback(txt);ok()});else{fallback(txt);ok()}};
     setChips(MAIN)}
@@ -2024,7 +2032,7 @@ button.btn.hghost{background:transparent;font:600 1.0625rem var(--body);cursor:p
     if(/contact|red(es)? social|twitter|tiktok|\bx\b|dm|mensaje|hablar con/.test(n))return contactAns();
     if(/consola|plataforma|ps5|ps4|xbox|pc|juego|fc ?27|clubes pro/.test(n))return hoursAns();
     say('Esa no la sé responder 😅. Prueba con una de estas opciones o escríbenos directamente por '+link(X_URL,'X')+' o '+link(TT_URL,'TikTok')+'.');setChips(MAIN)}
-  function open(){box.hidden=false;fab.setAttribute('aria-expanded','true');if(!started){started=true;say('¡Hola! Soy el asistente de <b>Novaskil FC</b>. Te ayudo con dudas del club o si quieres <b>hacer una prueba</b> para unirte. ¿Qué necesitas?');setChips(MAIN)}setTimeout(function(){inp.focus()},50)}
+  function open(){box.hidden=false;fab.setAttribute('aria-expanded','true');if(!started)nvCount({path:'chat-abierto',title:'Chat abierto',event:true});if(!started){started=true;say('¡Hola! Soy el asistente de <b>Novaskil FC</b>. Te ayudo con dudas del club o si quieres <b>hacer una prueba</b> para unirte. ¿Qué necesitas?');setChips(MAIN)}setTimeout(function(){inp.focus()},50)}
   function close(){box.hidden=true;fab.setAttribute('aria-expanded','false');fab.focus()}
   fab.onclick=open;document.getElementById('nvbX').onclick=close;
   box.addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
