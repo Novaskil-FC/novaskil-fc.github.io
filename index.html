@@ -1040,6 +1040,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
           <div class="social">
             <a class="btn main" href="https://www.tiktok.com/@Novaskilfc" target="_blank" rel="noopener">TikTok · @Novaskilfc</a>
             <a class="btn hghost" href="https://x.com/NovaskilFC" target="_blank" rel="noopener">X / Twitter · @NovaskilFC</a>
+          <button class="btn hghost" type="button" onclick="nvOpenBot(true)">💬 Pedir prueba con el asistente</button>
           </div>
         </div>
         <div class="jcrest"><img src="crest.webp" width="279" height="329" alt="" loading="lazy"></div>
@@ -1897,6 +1898,139 @@ function show(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',show);show();
+})();
+</script>
+<!-- ===== Asistente (chat de dudas y pruebas) ===== -->
+<style>
+.nvb-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:.5rem;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:.8rem 1.15rem .8rem 1rem;font:700 1rem var(--body);cursor:pointer;box-shadow:0 12px 30px -10px rgba(215,38,45,.75),0 2px 6px rgba(0,0,0,.18)}
+.nvb-fab svg{width:22px;height:22px;flex:none}
+.nvb-fab[aria-expanded="true"]{display:none}
+.nvb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100vh - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px -18px rgba(0,0,0,.45);overflow:hidden}
+.nvb[hidden]{display:none}
+.nvb-h{display:flex;align-items:center;gap:.7rem;padding:.85rem 1rem;background:var(--pitch);color:var(--chalk)}
+.nvb-h img{height:36px;width:auto;filter:drop-shadow(0 0 1.5px #fff)}
+.nvb-h b{display:block;font:800 .95rem var(--display)}
+.nvb-h span{display:block;font-size:.82rem;opacity:.8}
+.nvb-x{margin-left:auto;background:transparent;border:0;color:inherit;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.5rem;line-height:1}
+.nvb-x:hover{background:rgba(255,255,255,.12)}
+.nvb-log{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem;overscroll-behavior:contain}
+.nvb-m{max-width:88%;padding:.65rem .9rem;border-radius:18px;font-size:.97rem;line-height:1.45;overflow-wrap:anywhere}
+.nvb-m.bot{background:var(--card);border-bottom-left-radius:6px;align-self:flex-start}
+.nvb-m.me{background:var(--accent);color:var(--on-accent);border-bottom-right-radius:6px;align-self:flex-end}
+.nvb-m a{color:var(--accent);font-weight:700}
+.nvb-m ul{margin:.35rem 0 0;padding-left:1.1rem}
+.nvb-m .msg{margin-top:.5rem;padding:.6rem .75rem;border:1px dashed var(--line);border-radius:12px;background:var(--bg);font-size:.92rem;white-space:pre-line}
+.nvb-acts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.nvb-acts a,.nvb-acts button{display:inline-flex;align-items:center;min-height:40px;padding:.4rem .85rem;border-radius:999px;font:700 .88rem var(--body);text-decoration:none;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+.nvb-acts .gh{background:transparent;color:var(--ink);border-color:var(--line)}
+.nvb-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem 0;border-top:1px solid var(--line)}
+.nvb-chips:empty{display:none}
+.nvb-chips button{min-height:38px;padding:.35rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .86rem var(--body);cursor:pointer}
+.nvb-chips button:hover{border-color:var(--accent)}
+.nvb-f{display:flex;gap:.5rem;padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px))}
+.nvb-f input{flex:1;min-width:0;min-height:44px;padding:.55rem .9rem;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 1rem var(--body)}
+.nvb-f button{min-width:44px;min-height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;display:grid;place-items:center}
+.nvb-f svg{width:20px;height:20px}
+.nvb-note{padding:0 1rem .55rem;font-size:.75rem;color:var(--muted);text-align:center}
+@media (max-width:560px){.nvb{right:0;left:0;bottom:0;width:100%;height:88vh;height:88dvh;border-radius:22px 22px 0 0;border-bottom:0}
+.nvb-fab span{display:none}.nvb-fab{padding:.9rem}}
+@media print{.nvb-fab,.nvb{display:none!important}}
+button.btn.hghost{background:transparent;font:600 1.0625rem var(--body);cursor:pointer}
+</style>
+<button class="nvb-fab" type="button" id="nvbFab" aria-controls="nvb" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><span>¿Dudas? Pregúntanos</span></button>
+<div class="nvb" id="nvb" role="dialog" aria-modal="false" aria-labelledby="nvbT" hidden>
+  <div class="nvb-h"><img src="crest.webp" alt="" width="31" height="36"><div><b id="nvbT">Asistente Novaskil</b><span>Dudas del club y pruebas para unirte</span></div><button class="nvb-x" type="button" id="nvbX" aria-label="Cerrar el asistente">×</button></div>
+  <div class="nvb-log" id="nvbLog" aria-live="polite"></div>
+  <div class="nvb-chips" id="nvbChips"></div>
+  <form class="nvb-f" id="nvbF" autocomplete="off"><label for="nvbIn" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="nvbIn" type="text" maxlength="200" placeholder="Escribe tu pregunta…"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  <div class="nvb-note">Respuestas automáticas con los datos de la web. No guardamos lo que escribes.</div>
+</div>
+<script>
+(function(){
+  var state;try{state=JSON.parse(document.getElementById('state').textContent)}catch(x){state={matches:[],squad:[],stand:{},trophies:[]}}
+  var COMPS=['VPCL ONE','AFJ 5B','VPG 5A','ECL 3A'];
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pl(m){return Number.isInteger(m.gf)&&Number.isInteger(m.ga)}
+  function rs(m){return m.gf>m.ga?'w':m.gf<m.ga?'l':'d'}
+  function key(m){return m.date+' '+(m.time||'00:00')}
+  function fd(m){var d=new Date(m.date+'T12:00');return isNaN(d)?m.date:d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+  function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+  function f1(v){return v==null?'-':v.toFixed(2).replace(/0$/,'')}
+  function pStats(n){var s={a:0,g:0,s:0,mvp:0,r:[]};state.matches.forEach(function(m){if(!pl(m))return;var x=(m.lu||[]).filter(function(y){return y.n===n})[0];if(m.mvp===n)s.mvp++;if(!x)return;s.a++;s.g+=x.g||0;s.s+=x.a||0;if(x.r)s.r.push(x.r)});return{s:s}}
+  var X_ID='2055616590326972416',X_URL='https://x.com/NovaskilFC',TT_URL='https://www.tiktok.com/@Novaskilfc';
+  var fab=document.getElementById('nvbFab'),box=document.getElementById('nvb'),log=document.getElementById('nvbLog'),chips=document.getElementById('nvbChips'),form=document.getElementById('nvbF'),inp=document.getElementById('nvbIn');
+  var started=false,join=null;
+  var MAIN=['Quiero unirme','Próximo partido','Último resultado','Clasificaciones','Títulos','Horarios','Contacto'];
+  function norm(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+  function e(t){return esc(t)}
+  function say(html,who){var d=document.createElement('div');d.className='nvb-m '+(who||'bot');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+  function me(t){say(e(t),'me')}
+  function setChips(a){chips.innerHTML='';(a||[]).forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){handle(c)};chips.appendChild(b)});requestAnimationFrame(function(){log.scrollTop=log.scrollHeight})}
+  function link(h,t){return '<a href="'+h+'">'+e(t)+'</a>'}
+  function goLink(h,t){return '<a href="'+h+'" data-nvb-go>'+e(t)+'</a>'}
+  function today(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+  function byKey(a,b){return key(a)<key(b)?-1:1}
+  function played(){var t=today();return state.matches.filter(function(m){return pl(m)&&m.date<=t}).sort(byKey)}
+  function upcoming(){var t=today();return state.matches.filter(function(m){return!pl(m)&&m.date>=t}).sort(byKey)}
+  function vs(m){return m.home===false?e(m.rival)+' vs Novaskil FC':'Novaskil FC vs '+e(m.rival)}
+  function score(m){return m.home===false?e(m.rival)+' '+m.ga+' - '+m.gf+' Novaskil FC':'Novaskil FC '+m.gf+' - '+m.ga+' '+e(m.rival)}
+  function nextAns(){var u=upcoming();if(!u.length)return say('Ahora mismo no tenemos partidos programados. En cuanto salga el calendario lo verás en '+goLink('#partidos','Partidos')+'.');
+    var d=u[0].date,same=u.filter(function(m){return m.date===d});
+    say('Próxima jornada: <b>'+e(fd(same[0]))+'</b><ul>'+same.map(function(m){return'<li>'+e(m.time||'')+' · '+e(m.comp)+' · '+vs(m)+'</li>'}).join('')+'</ul>Todo el calendario en '+goLink('#partidos','Partidos')+'.')}
+  function lastAns(){var p=played();if(!p.length)return say('Todavía no hay resultados.');var d=p[p.length-1].date,same=p.filter(function(m){return m.date===d});
+    say('Último día de partidos (<b>'+e(fd(same[0]))+'</b>):<ul>'+same.map(function(m){var r=rs(m);return'<li>'+(r==='w'?'✅':r==='d'?'➖':'❌')+' '+e(m.comp)+' · '+score(m)+(m.mvp?' · MVP: '+e(m.mvp):'')+'</li>'}).join('')+'</ul>'+(same.length===1?goLink('#partido/'+encodeURIComponent(same[0].id),'Ver el partido'):goLink('#partidos','Ver todos los resultados')))}
+  function standAns(){var rows=COMPS.map(function(c){var t=(state.stand||{})[c]||[],i=-1;t.forEach(function(r,j){if(/novaskil/i.test(r[0]))i=j});if(i<0)return'';var r=t[i],fin=t.every(function(x){return x[1]>=2*(t.length-1)});
+      return'<li><b>'+e(c)+'</b>: '+(i+1)+'.º con '+r[8]+' puntos ('+r[1]+' partidos)'+(fin?' · temporada terminada':'')+'</li>'}).join('');
+    say('Así vamos en las ligas:<ul>'+rows+'</ul>'+goLink('#clasificacion/'+encodeURIComponent(COMPS[0]),'Ver las clasificaciones completas'))}
+  function titlesAns(){var tr=state.trophies||[],n=tr.reduce(function(a,t){return a+(t.c||1)},0);say('Llevamos <b>'+n+' títulos</b> en la vitrina: '+e(tr.slice().reverse().map(function(t){return t.n+((t.c||1)>1?' ×'+t.c:'')}).join(', '))+'.<br>'+goLink('#vitrina','Ver la vitrina'))}
+  function hoursAns(){say('Jugamos <b>de lunes a miércoles, de 22:20 a 00:00</b> (hora de España). Competimos en Clubes Pro de EA SPORTS FC 27, en PS5, en cuatro ligas: '+e(COMPS.join(', '))+'.')}
+  function contactAns(){say('Puedes escribirnos por mensaje directo en nuestras redes:<div class="nvb-acts"><a href="'+X_URL+'" target="_blank" rel="noopener">X · @NovaskilFC</a><a class="gh" href="'+TT_URL+'" target="_blank" rel="noopener">TikTok · @Novaskilfc</a></div>')}
+  function squadAns(){var sq=(state.squad||[]).map(function(q){return q.n});say('Somos <b>'+sq.length+' jugadores</b> en la plantilla. Escríbeme el nombre de cualquiera y te paso sus números, o mira '+goLink('#plantilla','la plantilla')+'.')}
+  function findPlayer(t){var n=norm(t).replace(/[^a-z0-9]+/g,' '),best=null;
+    (state.squad||[]).forEach(function(q){var names=[q.n].concat(state.nicks&&state.nicks[q.n]?[state.nicks[q.n]]:[]);names.forEach(function(x){var k=norm(x).replace(/[^a-z0-9]+/g,' ').trim();if(k.length>=3&&(' '+n+' ').indexOf(' '+k+' ')>=0||norm(x).replace(/[^a-z0-9]/g,'').length>=5&&n.replace(/ /g,'').indexOf(norm(x).replace(/[^a-z0-9]/g,''))>=0)best=q})});return best}
+  function playerAns(q){var r=pStats(q.n),s=r.s,av=avg(s.r);say('<b>'+e(q.n)+'</b>'+(state.nicks&&state.nicks[q.n]?' ('+e(state.nicks[q.n])+')':'')+' esta temporada:<ul><li>'+s.a+' partidos, '+s.g+' goles y '+s.s+' asistencias</li><li>Nota media: '+f1(av)+' · MVP '+s.mvp+' '+(s.mvp===1?'vez':'veces')+'</li></ul>'+goLink('#jugador/'+encodeURIComponent(q.n),'Ver su ficha'))}
+  /* ---- Pruebas ---- */
+  function startJoin(){join={step:0};say('¡Genial que quieras jugar con nosotros! 🔴⚪<br>Buscamos gente con <b>micrófono</b>, que pueda jugar <b>de lunes a miércoles de 22:20 a 00:00</b> y con compromiso con el equipo.<br><br>Te hago 4 preguntas rápidas y te preparo el mensaje para pedir la prueba.');askJoin()}
+  var JQ=[
+    {k:'id',q:'1/4 · ¿Cuál es tu ID de EA (tu nombre en el juego)?',c:null},
+    {k:'pos',q:'2/4 · ¿En qué posición juegas?',c:['Portero','Defensa','Carrilero','Mediocentro','Delantero']},
+    {k:'disp',q:'3/4 · ¿Puedes jugar de lunes a miércoles de 22:20 a 00:00?',c:['Sí, todos los días','Algunos días','No puedo']},
+    {k:'mic',q:'4/4 · ¿Tienes micrófono para hablar en los partidos?',c:['Sí','No']}];
+  function askJoin(){var s=JQ[join.step];say(s.q);setChips(s.c?s.c.concat(['Cancelar']):['Cancelar']);if(!s.c)inp.focus()}
+  function joinAnswer(t){if(/^cancelar$/i.test(t.trim())){join=null;say('Sin problema. Si cambias de idea, aquí estoy.');setChips(MAIN);return}
+    var s=JQ[join.step];join[s.k]=t.trim().slice(0,60);join.step++;
+    if(join.step<JQ.length)return askJoin();
+    var j=join;join=null;
+    var txt='¡Hola, Novaskil FC! Me gustaría hacer una prueba para el equipo.\nID de EA: '+j.id+'\nPosición: '+j.pos+'\nDisponibilidad (L-X, 22:20-00:00): '+j.disp+'\nMicrófono: '+j.mic;
+    var warn=/^no/i.test(j.mic)||/^no/i.test(j.disp)?'<br><br>⚠️ Ojo: el micro y jugar en nuestro horario son importantes para el club. Escríbenos igualmente y lo hablamos.':'';
+    var d=say('¡Listo! Este es tu mensaje. Envíanoslo por mensaje directo y el club te responderá para la prueba.'+warn+'<div class="msg">'+e(txt)+'</div><div class="nvb-acts"><a href="https://x.com/messages/compose?recipient_id='+X_ID+'&text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar por X</a><button type="button" class="gh" data-copy>Copiar mensaje</button><a class="gh" href="'+TT_URL+'" target="_blank" rel="noopener">Abrir TikTok</a></div>');
+    d.querySelector('[data-copy]').onclick=function(){var b=this;function ok(){b.textContent='Copiado ✓'}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,function(){fallback(txt);ok()});else{fallback(txt);ok()}};
+    setChips(MAIN)}
+  function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
+  /* ---- Intenciones ---- */
+  function handle(t){t=String(t||'').trim();if(!t)return;me(t);inp.value='';
+    if(join)return joinAnswer(t);
+    var n=norm(t),q;
+    if(/unir|fichar|fichaje|prueba|jugar con|entrar|apunt|reclut|busca(is|n) jugador|quiero jugar/.test(n))return startJoin();
+    if(/^hola|^buenas|^hey|^ey\b/.test(n)&&n.length<16){say('¡Hola! ¿Qué quieres saber?');return setChips(MAIN)}
+    if(/gracias/.test(n)){say('¡A ti! Vamos, Novaskil 🔴⚪');return setChips(MAIN)}
+    if(/horario|hora|cuando jug|dias|que dia/.test(n)&&!/proxim/.test(n))return hoursAns();
+    if(/proxim|siguiente|cuando (es|juega)|hoy|manana|calendario/.test(n))return nextAns();
+    if(/resultado|ultimo|ayer|como qued|gana|perdi|empat/.test(n))return lastAns();
+    if(/clasifica|tabla|puesto|posicion en|liga|ascen|playoff/.test(n))return standAns();
+    if(/titulo|trofeo|vitrina|palmares|copa|campeon/.test(n))return titlesAns();
+    if((q=findPlayer(t)))return playerAns(q);
+    if(/plantilla|jugadores|equipo|quien(es)? (juega|son)/.test(n))return squadAns();
+    if(/contact|red(es)? social|twitter|tiktok|\bx\b|dm|mensaje|hablar con/.test(n))return contactAns();
+    if(/consola|plataforma|ps5|ps4|xbox|pc|juego|fc ?27|clubes pro/.test(n))return hoursAns();
+    say('Esa no la sé responder 😅. Prueba con una de estas opciones o escríbenos directamente por '+link(X_URL,'X')+' o '+link(TT_URL,'TikTok')+'.');setChips(MAIN)}
+  function open(){box.hidden=false;fab.setAttribute('aria-expanded','true');if(!started){started=true;say('¡Hola! Soy el asistente de <b>Novaskil FC</b>. Te ayudo con dudas del club o si quieres <b>hacer una prueba</b> para unirte. ¿Qué necesitas?');setChips(MAIN)}setTimeout(function(){inp.focus()},50)}
+  function close(){box.hidden=true;fab.setAttribute('aria-expanded','false');fab.focus()}
+  fab.onclick=open;document.getElementById('nvbX').onclick=close;
+  box.addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
+  log.addEventListener('click',function(ev){var a=ev.target.closest('[data-nvb-go]');if(a&&window.matchMedia('(max-width:560px)').matches)close()});
+  form.addEventListener('submit',function(ev){ev.preventDefault();handle(inp.value)});
+  window.nvOpenBot=function(join){open();if(join)handle('Quiero unirme')};
 })();
 </script>
 </body></html>
