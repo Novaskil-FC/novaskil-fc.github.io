@@ -1950,7 +1950,7 @@ button.btn.hghost{background:transparent;font:600 1.0625rem var(--body);cursor:p
   <div class="nvb-log" id="nvbLog" aria-live="polite"></div>
   <div class="nvb-chips" id="nvbChips"></div>
   <form class="nvb-f" id="nvbF" autocomplete="off"><label for="nvbIn" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Escribe tu pregunta</label><input id="nvbIn" type="text" maxlength="200" placeholder="Escribe tu pregunta…"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-  <div class="nvb-note">Respuestas automáticas con los datos de la web. No guardamos lo que escribes.</div>
+  <div class="nvb-note">Respuestas automáticas. Tus datos solo llegan al club si envías una solicitud de prueba.</div>
 </div>
 <script>
 (function(){
@@ -1997,23 +1997,48 @@ button.btn.hghost{background:transparent;font:600 1.0625rem var(--body);cursor:p
     (state.squad||[]).forEach(function(q){var names=[q.n].concat(state.nicks&&state.nicks[q.n]?[state.nicks[q.n]]:[]);names.forEach(function(x){var k=norm(x).replace(/[^a-z0-9]+/g,' ').trim();if(k.length>=3&&(' '+n+' ').indexOf(' '+k+' ')>=0||norm(x).replace(/[^a-z0-9]/g,'').length>=5&&n.replace(/ /g,'').indexOf(norm(x).replace(/[^a-z0-9]/g,''))>=0)best=q})});return best}
   function playerAns(q){var r=pStats(q.n),s=r.s,av=avg(s.r);say('<b>'+e(q.n)+'</b>'+(state.nicks&&state.nicks[q.n]?' ('+e(state.nicks[q.n])+')':'')+' esta temporada:<ul><li>'+s.a+' partidos, '+s.g+' goles y '+s.s+' asistencias</li><li>Nota media: '+f1(av)+' · MVP '+s.mvp+' '+(s.mvp===1?'vez':'veces')+'</li></ul>'+goLink('#jugador/'+encodeURIComponent(q.n),'Ver su ficha'))}
   /* ---- Pruebas ---- */
-  function startJoin(){join={step:0};say('¡Genial que quieras jugar con nosotros! 🔴⚪<br>Buscamos gente con <b>micrófono</b>, que pueda jugar <b>de lunes a miércoles de 22:20 a 00:00</b> y con compromiso con el equipo.<br><br>Te hago 4 preguntas rápidas y te preparo el mensaje para pedir la prueba.');askJoin()}
+  function startJoin(){join={step:0};say('¡Genial que quieras jugar con nosotros! 🔴⚪<br>Buscamos gente con <b>micrófono</b>, que pueda jugar <b>de lunes a miércoles de 22:20 a 00:00</b> y con compromiso con el equipo.<br><br>Te hago unas preguntas rápidas y le mandamos tu solicitud al club.');askJoin()}
+  var FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSeObN_nL-QZGk9g2x7vsiZ-D5XakCFCiwfgjp8BQYJc5F6C4w/formResponse';
+  var FE={id:'entry.476069759',pos:'entry.1620040177',tel:'entry.1130875653',edad:'entry.1187853885',disp:'entry.845451',exp:'entry.1716940602'};
+  var SKIP='Prefiero no decirlo',SKIP2='Saltar';
   var JQ=[
-    {k:'id',q:'1/4 · ¿Cuál es tu ID de EA (tu nombre en el juego)?',c:null},
-    {k:'pos',q:'2/4 · ¿En qué posición juegas?',c:['Portero','Defensa','Carrilero','Mediocentro','Delantero']},
-    {k:'disp',q:'3/4 · ¿Puedes jugar de lunes a miércoles de 22:20 a 00:00?',c:['Sí, todos los días','Algunos días','No puedo']},
-    {k:'mic',q:'4/4 · ¿Tienes micrófono para hablar en los partidos?',c:['Sí','No']}];
-  function askJoin(){var s=JQ[join.step];say(s.q);setChips(s.c?s.c.concat(['Cancelar']):['Cancelar']);if(!s.c)inp.focus()}
-  function joinAnswer(t){if(/^cancelar$/i.test(t.trim())){join=null;say('Sin problema. Si cambias de idea, aquí estoy.');setChips(MAIN);return}
-    var s=JQ[join.step];join[s.k]=t.trim().slice(0,60);join.step++;
+    {k:'id',q:'1/7 · ¿Cuál es tu ID de EA (tu nombre en el juego)?',c:null},
+    {k:'pos',q:'2/7 · ¿En qué posición juegas?',c:['Portero','Defensa central','Carrilero','Mediocentro defensivo','Mediocentro','Mediocentro ofensivo','Delantero'],strict:1},
+    {k:'tel',q:'3/7 · ¿Tu teléfono para WhatsApp? Escríbelo <b>con el prefijo de tu país</b>, por ejemplo <b>+34</b> 612 345 678 (España) o <b>+52</b> 55 1234 5678 (México).',c:null,ph:'+34 612 345 678',tel:1},
+    {k:'edad',q:'4/7 · ¿Cuántos años tienes?',c:[SKIP],ph:'Tu edad'},
+    {k:'disp',q:'5/7 · ¿Cuántos días puedes jugar de lunes a miércoles (22:20 a 00:00)?',c:['Los tres días','Dos días','Un día','Depende de la semana'],strict:1},
+    {k:'mic',q:'6/7 · ¿Tienes micrófono para hablar en los partidos?',c:['Sí','No'],strict:1},
+    {k:'exp',q:'7/7 · Cuéntanos tu experiencia: clubes anteriores, división, años jugando Clubes Pro…',c:[SKIP2],ph:'Tu experiencia'}];
+  var PH0='Escribe tu pregunta…';
+  function askJoin(){var s=JQ[join.step];say(s.q);setChips(s.c?s.c.concat(['Cancelar']):['Cancelar']);inp.placeholder=s.ph||(s.c?PH0:'Escribe tu respuesta…');inp.setAttribute('inputmode',s.tel?'tel':'text');if(!s.c||s.ph)inp.focus()}
+  function endJoin(){join=null;inp.placeholder=PH0;inp.setAttribute('inputmode','text')}
+  function joinAnswer(t){if(/^cancelar$/i.test(t.trim())){endJoin();say('Sin problema. Si cambias de idea, aquí estoy.');setChips(MAIN);return}
+    if(join.step>=JQ.length)return reviewAnswer(t);
+    var s=JQ[join.step],v=t.trim().replace(/\s+/g,' ');
+    if(s.strict&&s.c.indexOf(v)<0){say('Elige una de las opciones de abajo, por favor.');return setChips(s.c.concat(['Cancelar']))}
+    if(s.tel){v=v.replace(/[^\d+ ]/g,'').replace(/^00/,'+').trim();if(!/^\+[1-9][0-9 ]{7,17}$/.test(v)){say('Ese número no me vale: tiene que empezar por <b>+</b> y el prefijo de tu país, por ejemplo <b>+34 612 345 678</b>. Prueba otra vez.');return}}
+    if(v===SKIP||v===SKIP2)v='';
+    join[s.k]=v.slice(0,s.k==='exp'?200:60);join.step++;
     if(join.step<JQ.length)return askJoin();
-    var j=join;join=null;
-    var txt='¡Hola, Novaskil FC! Me gustaría hacer una prueba para el equipo.\nID de EA: '+j.id+'\nPosición: '+j.pos+'\nDisponibilidad (L-X, 22:20-00:00): '+j.disp+'\nMicrófono: '+j.mic;
-    var warn=/^no/i.test(j.mic)||/^no/i.test(j.disp)?'<br><br>⚠️ Ojo: el micro y jugar en nuestro horario son importantes para el club. Escríbenos igualmente y lo hablamos.':'';
-    nvCount({path:'chat-prueba-preparada',title:'Prueba preparada en el chat',event:true});
-    var d=say('¡Listo! Este es tu mensaje. Envíanoslo por mensaje directo y el club te responderá para la prueba.'+warn+'<div class="msg">'+e(txt)+'</div><div class="nvb-acts"><a href="https://x.com/messages/compose?recipient_id='+X_ID+'&text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar por X</a><button type="button" class="gh" data-copy>Copiar mensaje</button><a class="gh" href="'+TT_URL+'" target="_blank" rel="noopener">Abrir TikTok</a></div>');
-    d.querySelector('[data-copy]').onclick=function(){var b=this;function ok(){b.textContent='Copiado ✓'}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,function(){fallback(txt);ok()});else{fallback(txt);ok()}};
-    setChips(MAIN)}
+    review()}
+  function review(){var j=join;inp.placeholder=PH0;inp.setAttribute('inputmode','text');
+    var warn=j.mic==='No'?'<br>⚠️ El micro es importante para el club, pero envíala igualmente y lo hablamos.':'';
+    say('Revisa tu solicitud:<ul><li>ID de EA: <b>'+e(j.id)+'</b></li><li>Posición: '+e(j.pos)+'</li><li>WhatsApp: '+e(j.tel)+'</li><li>Edad: '+e(j.edad||'—')+'</li><li>Disponibilidad: '+e(j.disp)+'</li><li>Micrófono: '+e(j.mic)+'</li><li>Experiencia: '+e(j.exp||'—')+'</li></ul>'+warn+'<span style="font-size:.8em;opacity:.8">Al enviarla, estos datos le llegan solo al club para contactarte por WhatsApp.</span>');
+    setChips(['Enviar solicitud','Cancelar'])}
+  function reviewAnswer(t){if(t!=='Enviar solicitud'){say('Pulsa «Enviar solicitud» o «Cancelar».');return setChips(['Enviar solicitud','Cancelar'])}
+    var j=join;endJoin();setChips([]);
+    var exp=(j.exp?j.exp+'\n':'')+'Micrófono: '+j.mic;
+    var body=new URLSearchParams();body.append(FE.id,j.id);body.append(FE.pos,j.pos);body.append(FE.tel,j.tel);if(j.edad)body.append(FE.edad,j.edad);body.append(FE.disp,j.disp);body.append(FE.exp,exp);
+    var txt='¡Hola, Novaskil FC! Me gustaría hacer una prueba para el equipo.\nID de EA: '+j.id+'\nPosición: '+j.pos+'\nDisponibilidad: '+j.disp+'\nMicrófono: '+j.mic;
+    var wait=say('Enviando tu solicitud…');
+    fetch(FORM_URL,{method:'POST',mode:'no-cors',body:body}).then(function(){
+      wait.remove();nvCount({path:'chat-solicitud-enviada',title:'Solicitud de prueba enviada',event:true});
+      say('✅ <b>¡Solicitud enviada!</b> El club la revisará y te escribirá por WhatsApp para cuadrar la prueba. ¡Vamos, Novaskil! 🔴⚪');setChips(MAIN)
+    },function(){
+      wait.remove();
+      var d=say('No he podido enviarla (¿sin conexión?). Mándanos este mensaje por X y te respondemos:<div class="msg">'+e(txt)+'</div><div class="nvb-acts"><a href="https://x.com/messages/compose?recipient_id='+X_ID+'&text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar por X</a><button type="button" class="gh" data-copy>Copiar mensaje</button></div>');
+      d.querySelector('[data-copy]').onclick=function(){var b=this;function ok(){b.textContent='Copiado ✓'}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,function(){fallback(txt);ok()});else{fallback(txt);ok()}};
+      setChips(MAIN)})}
   function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}
   /* ---- Intenciones ---- */
   function handle(t){t=String(t||'').trim();if(!t)return;me(t);inp.value='';
