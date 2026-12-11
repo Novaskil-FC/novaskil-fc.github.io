@@ -871,6 +871,64 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
 <script data-goatcounter="https://magusiyo.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="nvCountView()"></script>
 </head>
 <body>
+<style>
+.nvlive{display:block;background:var(--accent);color:#fff;font:600 .95rem/1.35 var(--body)}
+.nvlive[hidden]{display:none}
+.nvlive .in{max-width:1180px;margin:0 auto;padding:.5rem .5rem .5rem 1.25rem;display:flex;align-items:center;gap:.6rem}
+.nvlive .tx{flex:1 1 auto;min-width:0}
+@media (max-width:560px){.nvlive{font-size:.86rem}.nvlive .in{padding-left:.9rem;gap:.4rem}.nvlive .lg{display:none}.nvlive a.go{padding:.35rem .75rem}}
+.nvlive b{font-weight:800}
+.nvlive .dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;background:#fff;margin-right:.45rem;vertical-align:.05em}
+.nvlive.on .dot{animation:nvpulse 1.4s ease-in-out infinite}
+@keyframes nvpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.nvlive.on .dot{animation:none}}
+.nvlive a.go{background:#fff;color:#B01D23;text-decoration:none;font-weight:800;padding:.42rem .95rem;border-radius:99px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.nvlive a.go:hover{background:#FBE9E9}
+.nvlive button{background:transparent;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px;border-radius:50%}
+.nvlive button:hover{background:rgba(255,255,255,.15)}
+.nvlive :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media print{.nvlive{display:none!important}}
+</style>
+<div class="nvlive" id="nvLive" role="region" aria-label="Directo del partido" hidden><div class="in"><span class="tx" id="nvLiveTx"></span><a class="go" id="nvLiveGo" target="_blank" rel="noopener" href="https://www.youtube.com/@MagusitoTV/live">Ver en YouTube</a><button type="button" id="nvLiveX" aria-label="Ocultar el aviso del directo">×</button></div></div>
+<script>
+(function(){function nvLiveInit(){
+  var st;try{st=JSON.parse(document.getElementById('state').textContent)}catch(e){return}
+  var DEF='https://www.youtube.com/@MagusitoTV/live';
+  var box=document.getElementById('nvLive'),tx=document.getElementById('nvLiveTx'),go=document.getElementById('nvLiveGo');
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function madrid(){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce(function(a,x){a[x.type]=x.value;return a},{});return{d:f.year+'-'+f.month+'-'+f.day,m:(+f.hour)*60+(+f.minute)}}
+  function mins(t){var p=String(t||'22:20').split(':');var v=(+p[0])*60+(+p[1]);return v<360?v+1440:v}
+  function prevDay(d){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-1);return x.toISOString().slice(0,10)}
+  function vs(m){return m.home===false?esc(m.rival)+' vs Novaskil FC':'Novaskil FC vs '+esc(m.rival)}
+  var closed='';try{closed=sessionStorage.getItem('nvLiveX')||''}catch(e){}
+  document.getElementById('nvLiveX').onclick=function(){box.hidden=true;closed=box.dataset.k||'x';try{sessionStorage.setItem('nvLiveX',closed)}catch(e){}};
+  go.onclick=function(){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'directo-click',title:'Clic en ver el directo',event:true})}catch(e){}};
+  function render(){
+    var now=madrid(),day=now.d,t=now.m;
+    if(t<360){day=prevDay(day);t+=1440}
+    var ms=(st.matches||[]).filter(function(m){return m.date===day}).sort(function(a,b){return mins(a.time)-mins(b.time)});
+    var played=ms.filter(function(m){return Number.isInteger(m.gf)&&Number.isInteger(m.ga)});
+    if(!ms.length){box.hidden=true;return}
+    var first=mins(ms[0].time),last=mins(ms[ms.length-1].time);
+    var s=st.stream&&st.stream.date===day?st.stream:null;
+    var url=s&&s.url||DEF;go.href=url;
+    var state,html;
+    if(t<first-15){state='pre';
+      html='<span class="dot" aria-hidden="true"></span><b>Hoy juega Novaskil FC</b> · '+(ms.length>1?ms.length+' partidos desde las '+esc(ms[0].time):esc(ms[0].comp)+' · '+vs(ms[0])+' a las '+esc(ms[0].time))+'<span class="lg"> (hora de España). Directo en YouTube'+(s&&s.by?' en el canal de '+esc(s.by):'')+'.</span>';
+      go.textContent='Ir al canal';
+    }else if(t<=last+40&&played.length<ms.length){state='on';
+      var cur=ms.filter(function(m){return mins(m.time)<=t+5}).pop()||ms[0];
+      html='<span class="dot" aria-hidden="true"></span><b>EN DIRECTO</b> · '+esc(cur.comp)+' · '+vs(cur)+(ms.length>1?'<span class="lg"> · partido '+(ms.indexOf(cur)+1)+' de '+ms.length+'</span>':'');
+      go.textContent='Ver el directo';
+    }else{box.hidden=true;return}
+    var k=day+state;box.dataset.k=k;
+    if(closed===k){box.hidden=true;return}
+    box.className='nvlive'+(state==='on'?' on':'');tx.innerHTML=html;box.hidden=false;
+  }
+  render();setInterval(render,60000);
+  window.nvLiveRender=render;
+}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',nvLiveInit);else nvLiveInit()})();
+</script>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#inicio"><img src="crest.webp" alt="" width="39" height="46">Novaskil FC</a>
