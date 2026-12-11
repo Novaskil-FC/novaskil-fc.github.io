@@ -894,6 +894,7 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
 (function(){function nvLiveInit(){
   var st;try{st=JSON.parse(document.getElementById('state').textContent)}catch(e){return}
   var DEF='https://www.youtube.com/@MagusitoTV/live';
+  var WED={url:'https://www.youtube.com/@juanpemomar14/live',by:'juanpemomar'};
   var box=document.getElementById('nvLive'),tx=document.getElementById('nvLiveTx'),go=document.getElementById('nvLiveGo');
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function madrid(){var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce(function(a,x){a[x.type]=x.value;return a},{});return{d:f.year+'-'+f.month+'-'+f.day,m:(+f.hour)*60+(+f.minute)}}
@@ -910,7 +911,7 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
     var played=ms.filter(function(m){return Number.isInteger(m.gf)&&Number.isInteger(m.ga)});
     if(!ms.length){box.hidden=true;return}
     var first=mins(ms[0].time),last=mins(ms[ms.length-1].time);
-    var s=st.stream&&st.stream.date===day?st.stream:null;
+    var s=st.stream&&st.stream.date===day?st.stream:(new Date(day+'T12:00:00Z').getUTCDay()===3?WED:null);
     var url=s&&s.url||DEF;go.href=url;
     var state,html;
     if(t<first-15){state='pre';
