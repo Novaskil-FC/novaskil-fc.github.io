@@ -3,7 +3,8 @@ from PIL import Image
 from rembg import remove, new_session
 src,box,out,prev=sys.argv[1],tuple(map(int,sys.argv[2].split(','))),sys.argv[3],sys.argv[4]
 im=Image.open(src).convert('RGB').crop(box)
-cut=remove(im,session=new_session('isnet-general-use'),alpha_matting=True)
+am=len(sys.argv)>5 and sys.argv[5]=='matting'  # por defecto sin alpha matting: conserva mejor el pelo
+cut=remove(im,session=new_session('isnet-general-use'),alpha_matting=am)
 bb=cut.getchannel('A').point(lambda a:255 if a>40 else 0).getbbox()
 cut=cut.crop(bb)
 w,h=cut.size;S=max(w,h)
