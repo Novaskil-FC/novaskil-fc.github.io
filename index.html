@@ -286,6 +286,15 @@ nav a[aria-current="page"]{border-color:var(--accent)}
 .back{font-weight:600;text-decoration:none;color:var(--accent)}
 .phd{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
 .phd h2{margin:0;overflow-wrap:anywhere}
+.xi{margin:1.2rem 0 1.6rem}.xiw{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:1.4rem;align-items:start;margin-top:.8rem}
+.xiw .hp{margin:0}.xil{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.xil li{background:var(--card);border-radius:14px;padding:.55rem .8rem}
+.xil a{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.xip{flex:0 0 3rem;text-align:center;font:800 .75rem/1 var(--display);background:var(--accent);color:#fff;border-radius:99px;padding:.35rem 0}
+.xin{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.xin b{overflow-wrap:anywhere}.xin i{font-style:normal;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.xiv{font:800 .9rem/1 var(--display);color:#fff;border-radius:8px;padding:.35rem .5rem}
+.xil .cmeta{display:block;margin:.25rem 0 0 3.7rem;font-size:.8rem}
+@media (max-width:760px){.xiw{grid-template-columns:1fr}.xiw .hp{max-width:420px;justify-self:center;width:100%}}
 .pmote{margin:.15rem 0 .1rem;font:800 1.05rem/1.2 var(--display);color:var(--accent);letter-spacing:.01em}
 .pc-mote{margin-top:-.2rem;font:700 .72rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#F2A9AC;text-align:center}
 .phd .btn{margin-left:auto}
@@ -989,6 +998,7 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
       <h2 id="h-plantilla">Plantilla</h2>
       <p class="lead" id="squadLead" data-render=""></p>
       <p class="cmpcta"><a class="btn main" href="#comparar">⚖️ Comparar jugadores</a></p>
+      <div id="xiBox" data-render=""></div>
       <div id="squadBox" data-render=""></div>
     </section>
 
@@ -1169,7 +1179,7 @@ function histBox(rv,ex){var ms=hist(rv,ex);if(!ms.length)return'<p class="cmeta 
   return'<div class="hbx"><p class="hsum"><b>'+ms.length+'</b> partido'+(ms.length>1?'s':'')+' · <span class="w">'+c.w+'V</span> <span class="d">'+c.d+'E</span> <span class="l">'+c.l+'D</span> · goles '+c.gf+'-'+c.ga+'</p>'+(Object.keys(bc).length>1?'<div class="hcs">'+cs+'</div>':'')+'<ul class="hl">'+ms.map(function(m){var k=rs(m),H=m.home!==false;return'<li data-c="'+esc(m.comp)+'" data-r="'+k+'"><a href="#partido/'+m.id+'"><span class="cmeta">'+esc(fd(m))+'</span><b class="nxc">'+esc(m.comp)+'</b><span class="hsc">'+esc(H?'Novaskil FC':m.rival)+' <b>'+scoreTxt(m)+'</b> '+esc(H?m.rival:'Novaskil FC')+'</span><span class="hres m-'+k+'">'+L[k]+'</span></a></li>'}).join('')+'</ul></div>'}
 var DET=null,detP=null;
 function loadDet(){if(DET)return Promise.resolve(DET);if(!detP)detP=fetch('detalles.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(d){DET=d;return d});return detP}
-function pitchSvg(us,them,rvName){
+function pitchSvg(us,them,rvName,solo){
   var W=680,H=800,M=80;
   function short(n){n=String(n);return n.length>12?n.slice(0,11)+'…':n}
   function spread(k,i){return k===1?W/2:M+(W-2*M)*i/(k-1)}
@@ -1195,6 +1205,7 @@ function pitchSvg(us,them,rvName){
   var LR={g:0,d:1,m:2,f:3},tr=[[],[],[],[]];
   them.forEach(function(p){tr[LR[p.line]===undefined?2:LR[p.line]].push(p)});
   function fig(title,cls,svg,n){return'<figure class="hp"><figcaption><i class="'+cls+'"></i>'+title+'</figcaption>'+(n?'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Alineación de '+title+'">'+svg+'</svg>':'<p class="cmeta">Sin datos de alineación.</p>')+'</figure>'}
+  if(solo)return fig(solo,'k2',half(ur,[728,612,520,425,320,195],'us'),us.length);
   return'<div class="pitches">'+fig('Novaskil FC','k2',half(ur,[728,612,520,425,320,195],'us'),us.length)+fig(esc(rvName),'k1',half(tr,[715,560,390,215],'them'),them.length)+'</div><p class="cmeta pitchkey">El número es la nota del partido y el aro cambia de color según la nota · ⚽ goles · A asistencias · ★ MVP. Pasa el ratón por un jugador para ver su detalle.</p>';
 }
 window.nvMatch=function(id){
@@ -1766,7 +1777,26 @@ window.nvCompare=function(arg){
 };
 function mainPos(q){var G={CAI:'CAR',CAD:'CAR'},c={};state.matches.forEach(function(m){if(!pl(m))return;(m.lu||[]).forEach(function(x){if(x.n===q.n){var k=G[x.p]||x.p;c[k]=(c[k]||0)+1}})});
   var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});if(!ks.length)return q.pos;if(ks.length>1&&c[ks[0]]===c[ks[1]]&&(ks[0]===q.pos||ks[1]===q.pos))return q.pos;return ks[0]}
+function seasonXI(){
+  var MIN=10,SL={POR:'POR',DFC:'DFC',CAI:'CAR',CAD:'CAR',MCD:'MCD',MC:'MC',MCO:'MC',DC:'DC'},CAP={POR:1,DFC:3,CAR:2,MCD:1,MC:2,DC:2},P={};
+  state.matches.forEach(function(m){if(!pl(m))return;(m.lu||[]).forEach(function(x){var k=SL[x.p];if(!k)return;var o=P[x.n]=P[x.n]||{n:x.n,sl:{},side:{CAI:0,CAD:0}};var t=o.sl[k]=o.sl[k]||{c:0,r:[]};t.c++;if(x.r)t.r.push(x.r);if(x.p==='CAI'||x.p==='CAD')o.side[x.p]++})});
+  var cand=[];Object.keys(P).forEach(function(n){var o=P[n];Object.keys(o.sl).forEach(function(k){var t=o.sl[k];if(t.c>=MIN&&t.r.length>=MIN/2)cand.push({n:n,k:k,c:t.c,v:avg(t.r)})})});
+  cand.sort(function(a,b){return b.v-a.v||b.c-a.c});
+  var used={},left=Object.assign({},CAP),xi=[];
+  cand.forEach(function(c){if(used[c.n]||!left[c.k])return;used[c.n]=1;left[c.k]--;xi.push(c)});
+  var car=xi.filter(function(c){return c.k==='CAR'}).sort(function(a,b){return(P[b.n].side.CAI-P[b.n].side.CAD)-(P[a.n].side.CAI-P[a.n].side.CAD)});
+  car.forEach(function(c,i){c.pos=i===0?'CAI':'CAD'});
+  xi.forEach(function(c){if(!c.pos)c.pos=c.k});
+  return xi}
+function renderXI(){
+  var box=document.getElementById('xiBox');if(!box)return;var xi=seasonXI();if(xi.length<11){box.innerHTML='';return}
+  var O=['POR','DFC','CAI','MCD','MC','CAD','DC'];xi.sort(function(a,b){return O.indexOf(a.pos)-O.indexOf(b.pos)});
+  var us=xi.map(function(c){return{n:c.n,pos:c.pos,r:c.v}});
+  var inSq={};(state.squad||[]).forEach(function(q){inSq[q.n]=1});
+  var rows=xi.map(function(c){var s=pStats(c.n).s,mo=(state.motes||{})[c.n];return'<li><a href="#jugador/'+encodeURIComponent(c.n)+'"><span class="xip">'+esc(c.pos)+'</span><span class="xin"><b>'+esc(c.n)+'</b>'+(mo?'<i>'+esc(mo)+'</i>':'')+'</span><span class="xiv" style="background:'+rc(c.v)+'">'+c.v.toFixed(2)+'</span></a><span class="cmeta">'+c.c+' partidos en el puesto · '+s.g+(s.g===1?' gol':' goles')+' · '+s.s+' asist. · '+s.mvp+' MVP'+(inSq[c.n]?'':' · ya no está en el club')+'</span></li>'}).join('');
+  box.innerHTML='<section class="xi" aria-labelledby="h-xi"><h3 class="grp" id="h-xi">Once de la temporada</h3><p class="cmeta">El mejor jugador de cada puesto en el 3-5-2 del equipo, sumando todas las competiciones: la nota media más alta en ese puesto (mínimo '+10+' partidos en él). Se actualiza solo con cada partido.</p><div class="xiw">'+pitchSvg(us,[],'','Once de la temporada · Novaskil FC')+'<ol class="xil">'+rows+'</ol></div></section>'}
 function renderSquad(){
+  renderXI();
   var sq=state.squad||[];
   document.getElementById('squadLead').textContent='Los '+sq.length+' jugadores de Novaskil FC. Pulsa en un jugador para ver su ficha.';
   document.getElementById('squadBox').innerHTML=SG.map(function(g){
