@@ -522,7 +522,7 @@ h3.grp{letter-spacing:.01em}
 .pc-face{position:relative;width:96px;height:96px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
 .pc-mini{position:absolute;left:-4px;bottom:-2px;width:24px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .pc-num{position:absolute;right:-8px;bottom:-2px;min-width:1.7rem;padding:.12rem .3rem;border-radius:8px;background:#FBF8F6;color:#16100F;font:800 .8rem/1 var(--display);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.pc-av0 .pc-num{right:2px}
+.pc-av0 .pc-num{right:2px}.pc-numl{right:auto;left:-6px}
 .pc-name{font:800 1rem/1.15 var(--display);text-align:center;overflow-wrap:anywhere}
 .pc-st{display:grid;grid-template-columns:repeat(4,1fr);gap:.2rem;width:100%;margin-top:.4rem;padding-top:.5rem;border-top:1px solid rgba(255,255,255,.12)}
 .pc-st span{display:flex;flex-direction:column;align-items:center;font-size:.66rem;color:#E8DAD6;text-transform:uppercase;letter-spacing:.03em}
@@ -1849,7 +1849,7 @@ function xiEntry(E){
   var rows=xi.map(function(c){var s=c,mo=(state.motes||{})[c.n];return'<li><a href="#jugador/'+encodeURIComponent(c.n)+'"><span class="xip">'+esc(c.pos)+'</span><span class="xin"><b>'+esc(c.n)+'</b>'+(mo?'<i>'+esc(mo)+'</i>':'')+'</span><span class="xiv" style="background:'+rc(c.v)+'">'+c.v.toFixed(2)+'</span></a><span class="cmeta">'+'Media '+c.a.toFixed(2)+' en '+c.c+' partidos en el puesto · '+s.g+(s.g===1?' gol':' goles')+' · '+s.s+' asist. · '+s.mvp+' MVP'+(inSq[c.n]?'':' · ya no está en el club')+'</span></li>'}).join('');
   return'<section class="xi"><h3 class="grp">Once de la '+esc(E.name)+'</h3><p class="cmeta">El mejor jugador de cada puesto en el 3-5-2 del equipo, sumando todas las competiciones: la mejor nota ajustada en ese puesto. La nota ajustada suma a la media del jugador 10 partidos ficticios de 6.5: así, mantener un 7.4 en 90 partidos vale más que un 7.5 en 15, porque cuantos más partidos juegas, más difícil es tener buena media. Mínimo 5 partidos en el puesto.</p><div class="xiw">'+pitchSvg(us,[],'','Once de la '+esc(E.name)+' · Novaskil FC')+'<ol class="xil">'+rows+'</ol></div></section>'}
 function pcAv(n){var f=(state.faces||{})[n],d=(state.dorsal||{})[n],dn=d!=null?'<b class="pc-num" aria-label="Dorsal '+d+'">'+d+'</b>':'';
-  if(f)return'<span class="pc-av"><img class="pc-face" src="'+esc(f)+'" alt="Personaje de '+esc(n)+'" width="96" height="96" loading="lazy"><img class="pc-mini" src="crest.webp" alt="" width="30" height="35"></span>';
+  if(f)return'<span class="pc-av"><img class="pc-face" src="'+esc(f)+'" alt="Personaje de '+esc(n)+'" width="96" height="96" loading="lazy">'+(dn?dn.replace('pc-num','pc-num pc-numl'):'')+'</span>';
   return'<span class="pc-av pc-av0"><img class="pc-crest" src="crest.webp" alt="" width="46" height="54" loading="lazy">'+dn+'</span>'}
 function renderSquad(){
   var sq=state.squad||[];
