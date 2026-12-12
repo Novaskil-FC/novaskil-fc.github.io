@@ -520,7 +520,7 @@ h3.grp{letter-spacing:.01em}
 .pc-av{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:-.1rem 0 -.1rem}.pc-av0{height:62px}
 .pc-av:not(.pc-av0)::before{content:'';position:absolute;inset:10% 6% 0;border-radius:50%;background:radial-gradient(circle at 50% 55%,rgba(215,38,45,.55),rgba(215,38,45,0) 70%)}
 .pc-face{position:relative;width:96px;height:96px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
-.pc-mini{position:absolute;left:-4px;bottom:-2px;width:22px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.pc-mini{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:30px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .pc-num{position:absolute;right:-8px;bottom:-2px;min-width:1.7rem;padding:.12rem .3rem;border-radius:8px;background:#FBF8F6;color:#16100F;font:800 .8rem/1 var(--display);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pc-av0 .pc-num{right:2px}
 .pc-name{font:800 1rem/1.15 var(--display);text-align:center;overflow-wrap:anywhere}
@@ -1701,7 +1701,7 @@ window.nvPlayer=function(n){
   var h='<p><a class="back" href="#plantilla">← Volver a la plantilla</a></p>';
   if(!sq&&!d.ms.length){box.innerHTML=h+'<h2>Jugador no encontrado</h2>';return}
   function t(b,l,c){return'<div class="tile'+(c?' '+c:'')+'"><b>'+b+'</b><span>'+l+'</span></div>'}
-  var fc=(state.faces||{})[n],dr=(state.dorsal||{})[n];h+='<header class="phd">'+(fc?'<span class="pfw2"><img class="pface" src="'+esc(fc)+'" alt="Personaje de '+esc(n)+'" width="96" height="96"><span class="ppos ppos-s">'+esc(pos)+'</span><img class="pcrest-s" src="crest.webp" alt="" width="26" height="30">'+(dr!=null?'<b class="pnum">'+dr+'</b>':'')+'</span>':'<span class="ppos">'+esc(pos)+'</span>')+'<div><h2>'+esc(n)+'</h2>'+((state.motes||{})[n]?'<p class="pmote">«'+esc(state.motes[n])+'»</p>':'')+'<p class="cmeta">'+esc(PN[pos]||'')+(sq?'':' · ya no está en la plantilla')+'</p></div>'+'<span class="phb">'+(sq?'<a class="btn" href="#comparar/'+encodeURIComponent(n)+'%7C">⚖️ Comparar</a>':'')+(sq&&sq.id?'<a class="btn" href="https://www.eafcstats.es/player/'+esc(sq.id)+'" target="_blank" rel="noopener">Ver en EA FC Stats</a>':'')+'</span></header>';
+  var fc=(state.faces||{})[n],dr=(state.dorsal||{})[n];h+='<header class="phd">'+(fc?'<span class="pfw2"><img class="pface" src="'+esc(fc)+'" alt="Personaje de '+esc(n)+'" width="96" height="96"><span class="ppos ppos-s">'+esc(pos)+'</span>'+(dr!=null?'<b class="pnum">'+dr+'</b>':'')+'</span>':'<span class="ppos">'+esc(pos)+'</span>')+'<div><h2>'+esc(n)+'</h2>'+((state.motes||{})[n]?'<p class="pmote">«'+esc(state.motes[n])+'»</p>':'')+'<p class="cmeta">'+esc(PN[pos]||'')+(sq?'':' · ya no está en la plantilla')+'</p></div>'+'<span class="phb">'+(sq?'<a class="btn" href="#comparar/'+encodeURIComponent(n)+'%7C">⚖️ Comparar</a>':'')+(sq&&sq.id?'<a class="btn" href="https://www.eafcstats.es/player/'+esc(sq.id)+'" target="_blank" rel="noopener">Ver en EA FC Stats</a>':'')+'</span></header>';
   if(!d.ms.length){box.innerHTML=h+'<p class="lead">Todavía no tiene partidos registrados.</p>';return}
   h+='<div class="tiles ptl">'+t(s.a,'Partidos')+t(s.g,'Goles','tw')+t(s.s,'Asistencias','tw')+t(s.mvp,'Veces MVP')+t(f1(m),'Nota media')+t(Math.round(s.w/s.a*100)+'%','Victorias con él')+'</div>';
   h+=formBox(n,d.ms);
@@ -1849,7 +1849,7 @@ function xiEntry(E){
   var rows=xi.map(function(c){var s=c,mo=(state.motes||{})[c.n];return'<li><a href="#jugador/'+encodeURIComponent(c.n)+'"><span class="xip">'+esc(c.pos)+'</span><span class="xin"><b>'+esc(c.n)+'</b>'+(mo?'<i>'+esc(mo)+'</i>':'')+'</span><span class="xiv" style="background:'+rc(c.v)+'">'+c.v.toFixed(2)+'</span></a><span class="cmeta">'+'Media '+c.a.toFixed(2)+' en '+c.c+' partidos en el puesto · '+s.g+(s.g===1?' gol':' goles')+' · '+s.s+' asist. · '+s.mvp+' MVP'+(inSq[c.n]?'':' · ya no está en el club')+'</span></li>'}).join('');
   return'<section class="xi"><h3 class="grp">Once de la '+esc(E.name)+'</h3><p class="cmeta">El mejor jugador de cada puesto en el 3-5-2 del equipo, sumando todas las competiciones: la mejor nota ajustada en ese puesto. La nota ajustada suma a la media del jugador 10 partidos ficticios de 6.5: así, mantener un 7.4 en 90 partidos vale más que un 7.5 en 15, porque cuantos más partidos juegas, más difícil es tener buena media. Mínimo 5 partidos en el puesto.</p><div class="xiw">'+pitchSvg(us,[],'','Once de la '+esc(E.name)+' · Novaskil FC')+'<ol class="xil">'+rows+'</ol></div></section>'}
 function pcAv(n){var f=(state.faces||{})[n],d=(state.dorsal||{})[n],dn=d!=null?'<b class="pc-num" aria-label="Dorsal '+d+'">'+d+'</b>':'';
-  if(f)return'<span class="pc-av"><img class="pc-face" src="'+esc(f)+'" alt="Personaje de '+esc(n)+'" width="96" height="96" loading="lazy"></span>';
+  if(f)return'<span class="pc-av"><img class="pc-face" src="'+esc(f)+'" alt="Personaje de '+esc(n)+'" width="96" height="96" loading="lazy"><img class="pc-mini" src="crest.webp" alt="" width="30" height="35"></span>';
   return'<span class="pc-av pc-av0"><img class="pc-crest" src="crest.webp" alt="" width="46" height="54" loading="lazy">'+dn+'</span>'}
 function renderSquad(){
   var sq=state.squad||[];
