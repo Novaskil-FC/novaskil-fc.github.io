@@ -1778,9 +1778,9 @@ window.nvCompare=function(arg){
 function mainPos(q){var G={CAI:'CAR',CAD:'CAR'},c={};state.matches.forEach(function(m){if(!pl(m))return;(m.lu||[]).forEach(function(x){if(x.n===q.n){var k=G[x.p]||x.p;c[k]=(c[k]||0)+1}})});
   var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});if(!ks.length)return q.pos;if(ks.length>1&&c[ks[0]]===c[ks[1]]&&(ks[0]===q.pos||ks[1]===q.pos))return q.pos;return ks[0]}
 function seasonXI(){
-  var MIN=10,SL={POR:'POR',DFC:'DFC',CAI:'CAR',CAD:'CAR',MCD:'MCD',MC:'MC',MCO:'MC',DC:'DC'},CAP={POR:1,DFC:3,CAR:2,MCD:1,MC:2,DC:2},P={};
+  var MIN=5,PRI=6.5,K=10,SL={POR:'POR',DFC:'DFC',CAI:'CAR',CAD:'CAR',MCD:'MCD',MC:'MC',MCO:'MC',DC:'DC'},CAP={POR:1,DFC:3,CAR:2,MCD:1,MC:2,DC:2},P={};
   state.matches.forEach(function(m){if(!pl(m))return;(m.lu||[]).forEach(function(x){var k=SL[x.p];if(!k)return;var o=P[x.n]=P[x.n]||{n:x.n,sl:{},side:{CAI:0,CAD:0}};var t=o.sl[k]=o.sl[k]||{c:0,r:[]};t.c++;if(x.r)t.r.push(x.r);if(x.p==='CAI'||x.p==='CAD')o.side[x.p]++})});
-  var cand=[];Object.keys(P).forEach(function(n){var o=P[n];Object.keys(o.sl).forEach(function(k){var t=o.sl[k];if(t.c>=MIN&&t.r.length>=MIN/2)cand.push({n:n,k:k,c:t.c,v:avg(t.r)})})});
+  var cand=[];Object.keys(P).forEach(function(n){var o=P[n];Object.keys(o.sl).forEach(function(k){var t=o.sl[k];if(t.c>=MIN&&t.r.length)cand.push({n:n,k:k,c:t.c,a:avg(t.r),v:(t.r.reduce(function(x,y){return x+y},0)+PRI*K)/(t.r.length+K)})})});
   cand.sort(function(a,b){return b.v-a.v||b.c-a.c});
   var used={},left=Object.assign({},CAP),xi=[];
   cand.forEach(function(c){if(used[c.n]||!left[c.k])return;used[c.n]=1;left[c.k]--;xi.push(c)});
@@ -1793,8 +1793,8 @@ function renderXI(){
   var O=['POR','DFC','CAI','MCD','MC','CAD','DC'];xi.sort(function(a,b){return O.indexOf(a.pos)-O.indexOf(b.pos)});
   var us=xi.map(function(c){return{n:c.n,pos:c.pos,r:c.v}});
   var inSq={};(state.squad||[]).forEach(function(q){inSq[q.n]=1});
-  var rows=xi.map(function(c){var s=pStats(c.n).s,mo=(state.motes||{})[c.n];return'<li><a href="#jugador/'+encodeURIComponent(c.n)+'"><span class="xip">'+esc(c.pos)+'</span><span class="xin"><b>'+esc(c.n)+'</b>'+(mo?'<i>'+esc(mo)+'</i>':'')+'</span><span class="xiv" style="background:'+rc(c.v)+'">'+c.v.toFixed(2)+'</span></a><span class="cmeta">'+c.c+' partidos en el puesto · '+s.g+(s.g===1?' gol':' goles')+' · '+s.s+' asist. · '+s.mvp+' MVP'+(inSq[c.n]?'':' · ya no está en el club')+'</span></li>'}).join('');
-  box.innerHTML='<section class="xi" aria-labelledby="h-xi"><h3 class="grp" id="h-xi">Once de la temporada</h3><p class="cmeta">El mejor jugador de cada puesto en el 3-5-2 del equipo, sumando todas las competiciones: la nota media más alta en ese puesto (mínimo '+10+' partidos en él). Se actualiza solo con cada partido.</p><div class="xiw">'+pitchSvg(us,[],'','Once de la temporada · Novaskil FC')+'<ol class="xil">'+rows+'</ol></div></section>'}
+  var rows=xi.map(function(c){var s=pStats(c.n).s,mo=(state.motes||{})[c.n];return'<li><a href="#jugador/'+encodeURIComponent(c.n)+'"><span class="xip">'+esc(c.pos)+'</span><span class="xin"><b>'+esc(c.n)+'</b>'+(mo?'<i>'+esc(mo)+'</i>':'')+'</span><span class="xiv" style="background:'+rc(c.v)+'">'+c.v.toFixed(2)+'</span></a><span class="cmeta">'+'Media '+c.a.toFixed(2)+' en '+c.c+' partidos en el puesto · '+s.g+(s.g===1?' gol':' goles')+' · '+s.s+' asist. · '+s.mvp+' MVP'+(inSq[c.n]?'':' · ya no está en el club')+'</span></li>'}).join('');
+  box.innerHTML='<section class="xi" aria-labelledby="h-xi"><h3 class="grp" id="h-xi">Once de la temporada</h3><p class="cmeta">El mejor jugador de cada puesto en el 3-5-2 del equipo, sumando todas las competiciones: la mejor nota ajustada en ese puesto. La nota ajustada suma a la media del jugador 10 partidos ficticios de 6.5: así, mantener un 7.4 en 90 partidos vale más que un 7.5 en 15, porque cuantos más partidos juegas, más difícil es tener buena media. Mínimo 5 partidos en el puesto. Se actualiza solo con cada partido.</p><div class="xiw">'+pitchSvg(us,[],'','Once de la temporada · Novaskil FC')+'<ol class="xil">'+rows+'</ol></div></section>'}
 function renderSquad(){
   renderXI();
   var sq=state.squad||[];
