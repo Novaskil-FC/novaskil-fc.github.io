@@ -183,6 +183,7 @@ nav a[aria-current="page"]{border-color:var(--accent)}
 .mvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.5rem}
 #fichajes .tabs{margin-top:.5rem}
 .mvc{background:var(--card);border-radius:16px;padding:1rem 1.2rem;border-left:8px solid var(--c)}
+.mvrow{display:flex;gap:.9rem;align-items:center;margin-top:.5rem}.mvav{flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#7a1a22,#2a0a0e);display:grid;place-items:center}.mvav img{width:100%;height:100%;object-fit:cover}.mvav img.cr{width:60%;height:auto;object-fit:contain}.mvrow h3{margin:0;font-size:.92rem;overflow-wrap:anywhere}.mvrow h3 a{color:inherit;text-decoration:none}.mvrow p{margin:.2rem 0}
 .mvc.f{--c:#1E8A4C}.mvc.s{--c:#C23B3B}
 .mvc h3{font:800 1.2rem var(--display);margin:.5rem 0;overflow-wrap:anywhere}
 .mvc p{margin:.2rem 0}
@@ -969,6 +970,7 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
       <a href="#plantilla">Plantilla</a>
       <a href="#partidos" aria-current="page">Partidos</a>
       <a href="#noticias">Noticias</a>
+      <a href="#altas">Altas y bajas</a>
       <a href="#vitrina">Vitrina</a>
       <a href="#temporadas">Temporadas</a>
       <a href="#unete">Únete</a>
@@ -1060,6 +1062,26 @@ window.addEventListener('hashchange',function(){setTimeout(nvCountView,60)});
         <p id="newsMsg" role="status">Claude está redactando…</p>
       </div>
       <div class="news" id="newsList" data-render=""></div>
+    </section>
+
+    <section data-v="altas" id="altas" aria-labelledby="h-mv">
+      <h2 id="h-mv">Altas y bajas</h2>
+      <p class="lead">Todos los jugadores que han llegado y se han ido de Novaskil FC, temporada a temporada.</p>
+      <div class="owner-only box" hidden="">
+        <p><strong>Añadir movimiento</strong> (solo lo ves tú).</p>
+        <form id="mvForm" class="addf">
+          <label>Tipo<select name="t"><option value="f">Alta</option><option value="v">Baja</option></select></label>
+          <label id="mvPosL">Posición<select name="pos" id="mvPos" required=""><option value="">Elige posición</option><option>POR</option><option>DFC</option><option>CAI</option><option>CAD</option><option>MCD</option><option>MC</option><option>MCO</option><option>DC</option></select></label>
+          <label>Jugador<input name="p" required="" maxlength="40"></label>
+          <label>Club de origen o destino<input name="c" maxlength="40"></label>
+          <label>Perfil en EA FC Stats (ID o enlace, opcional)<input name="pid" maxlength="120"></label>
+          <label>Fecha<input type="date" name="date" required=""></label>
+          <label>Nota (opcional)<input name="n" maxlength="120"></label>
+          <button class="btn main" type="submit">Añadir</button>
+        </form>
+      </div>
+      <div class="tabs" role="group" aria-label="Filtrar movimientos"><button type="button" data-mv="all" aria-pressed="true">Todos</button><button type="button" data-mv="f" aria-pressed="false">Altas</button><button type="button" data-mv="v" aria-pressed="false">Bajas</button></div>
+      <div id="mvList" data-render=""></div>
     </section>
 
     <section data-v="vitrina" id="vitrina" aria-labelledby="h-tro">
@@ -1510,16 +1532,28 @@ async function genNews(){
   }catch(e){busy=false;nmsg(e&&e.code==='not_granted'?'Necesitas permitir que Claude escriba las noticias.':'No se pudieron crear las noticias. Inténtalo más tarde.');renderNews()}
 }
 var mvf='all';
+function mvAv(n){var f=(state.faces||{})[n];return'<span class="mvav">'+(f?'<img src="'+esc(f)+'" alt="Personaje de '+esc(n)+'" width="64" height="64" loading="lazy">':'<img class="cr" src="crest.webp" alt="" width="38" height="45" loading="lazy">')+'</span>'}
 function renderMoves(){
-  if(!document.getElementById('mvSum'))return;
+  var L=document.getElementById('mvList');if(!L)return;
   var ms=(state.moves||[]).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.id>a.id?1:-1)});
-  var nf=ms.filter(function(x){return x.t==='f'}).length;
-  document.getElementById('mvSum').innerHTML=ms.length?'<div class="legend"><span><b>'+nf+'</b> fichajes</span><span><b>'+(ms.length-nf)+'</b> ventas</span></div>':'';
   document.querySelectorAll('[data-mv]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mv===mvf))});
-  document.getElementById('mvList').innerHTML=ms.filter(function(x){return mvf==='all'||x.t===mvf}).map(function(x){
-    var d=new Date(x.date+'T12:00'),f=x.t==='f';
-    return'<article class="mvc '+(f?'f':'s')+'"><div class="nm"><span class="tg">'+(f?'Fichaje':(x.c?'Venta':'Salida'))+'</span><span>'+esc(isNaN(d)?x.date:d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}))+'</span></div><h3>'+esc(x.p)+'</h3>'+(f&&x.pos?'<p class="ps">Juega de <b>'+esc(x.pos)+'</b></p>':'')+'<p>'+(x.c?(f?'Llega desde ':'Se va a ')+'<b>'+esc(x.c)+'</b>':(f?'Se une a Novaskil FC':'Sale de Novaskil FC'))+'</p>'+(x.n?'<p class="nt">'+esc(x.n)+'</p>':'')+(canEdit?'<button class="xbtn" data-mv-del="'+x.id+'">Borrar</button>':'')+'</article>';
-  }).join('')||'<p class="lead">Todavía no hay movimientos de jugadores.</p>';
+  var cur=state.season||{},S=(state.seasonArchive||[]).map(function(a){return{n:a.n,name:a.name,start:a.start,end:a.end}});
+  if(!S.some(function(a){return a.n===cur.n})&&cur.name)S.push({n:cur.n,name:cur.name,start:cur.start,end:'9999'});
+  S.sort(function(a,b){return b.start<a.start?-1:1});
+  var used={},h='';
+  S.forEach(function(se,i){
+    var last=i===S.length-1,list=ms.filter(function(x){return !used[x.id]&&x.date>=(last?'':se.start)&&x.date<=(se.end||'9999')});
+    list.forEach(function(x){used[x.id]=1});
+    var nf=list.filter(function(x){return x.t==='f'}).length,nv=list.length-nf,vis=list.filter(function(x){return mvf==='all'||x.t===mvf});
+    if(!list.length)return;
+    h+='<h3 class="grp">'+esc(se.name)+'</h3><div class="legend"><span><b>'+nf+'</b> '+(nf===1?'alta':'altas')+'</span><span><b>'+nv+'</b> '+(nv===1?'baja':'bajas')+'</span></div>';
+    h+='<div class="mvl">'+(vis.map(function(x){
+      var d=new Date(x.date+'T12:00'),f=x.t==='f',inSq=(state.squad||[]).some(function(q){return q.n===x.p});
+      var nm=inSq?'<a href="#jugador/'+encodeURIComponent(x.p)+'">'+esc(x.p)+'</a>':esc(x.p);
+      return'<article class="mvc '+(f?'f':'s')+'"><div class="nm"><span class="tg">'+(f?'Alta':'Baja')+'</span><span>'+esc(isNaN(d)?x.date:d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}))+'</span></div><div class="mvrow">'+mvAv(x.p)+'<div><h3>'+nm+'</h3>'+(x.pos?'<p class="ps">'+(f?'Juega':'Jugaba')+' de <b>'+esc(x.pos)+'</b></p>':'')+'<p>'+(x.c?(f?'Llega desde ':'Se va a ')+'<b>'+esc(x.c)+'</b>':(f?'Se une a Novaskil FC':'Deja Novaskil FC'))+'</p>'+(x.n?'<p class="nt">'+esc(x.n)+'</p>':'')+'</div></div>'+(canEdit?'<button class="xbtn" data-mv-del="'+x.id+'">Borrar</button>':'')+'</article>';
+    }).join('')||'<p class="cmeta">Ninguna en esta temporada.</p>')+'</div>';
+  });
+  L.innerHTML=h||'<p class="lead">Todavía no hay movimientos de jugadores.</p>';
 }
 var TROID=0;
 function troIcon(k,h){
@@ -2026,7 +2060,7 @@ render();
 
 <script>
 (function(){
-var V=['inicio','plantilla','partidos','noticias','vitrina','temporadas','alineaciones','unete'],first=true;
+var V=['inicio','plantilla','partidos','noticias','altas','vitrina','temporadas','alineaciones','unete'],first=true;
 function lastSec(){try{var o=JSON.parse(localStorage.getItem('nvsec')||'null');return o&&Date.now()-o.t<20000?o.h:''}catch(e){return ''}}
 window.nvMark=function(){try{var h=(location.hash||'').slice(1);localStorage.setItem('nvsec',JSON.stringify({h:V.indexOf(h)<0?'inicio':h,t:Date.now()}))}catch(e){}};
 var mb=document.getElementById('menuBtn'),hd=document.querySelector('header.top');
@@ -2042,7 +2076,7 @@ function show(){
   else if(raw.indexOf('equipo/')===0){var tn=raw.slice(7);h='equipo';setTimeout(function(){if(window.nvTeam)window.nvTeam(tn)},0)}
   else if(raw.indexOf('clasificacion/')===0){var cn=raw.slice(14);h='partidos';if(window.nvGoComp)window.nvGoComp(cn)}
   else if(raw==='competiciones'){h='partidos'}
-  else if(raw==='fichajes'){h='plantilla'}
+  else if(raw==='fichajes'){h='altas'}
   else{if(V.indexOf(h)<0)h=first?lastSec():'';if(V.indexOf(h)<0)h='inicio';document.title='Novaskil FC | Clubes Pro EA FC 27'}
   first=false;menu(false);
   document.querySelectorAll('[data-v]').forEach(function(e){e.hidden=e.dataset.v!==h});
